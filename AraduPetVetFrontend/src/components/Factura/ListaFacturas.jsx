@@ -1,4 +1,3 @@
-
 import React, { useEffect, useState } from 'react';
 import {
   Container,
@@ -14,10 +13,15 @@ import {
   CircularProgress,
   Alert,
   Chip,
-  Box
+  Box,
+  TextField,
+  MenuItem,
+  Button,
+  Grid
 } from '@mui/material';
 import { Link } from 'react-router-dom';
 import VisibilityIcon from '@mui/icons-material/Visibility';
+import FilterAltOffIcon from '@mui/icons-material/FilterAltOff';
 import FacturaService from '../../services/FacturaService';
 import { useAuth } from '../../context/AuthContext';
 
@@ -30,12 +34,37 @@ const formatoColones = (valor) => {
   }).format(Number(valor));
 };
 
+const formatoFecha = (valor) => {
+  if (!valor) return 'No registrada';
+
+  const fecha = new Date(String(valor).replace(' ', 'T'));
+
+  if (Number.isNaN(fecha.getTime())) {
+    return 'Fecha no válida';
+  }
+
+  return new Intl.DateTimeFormat('es-CR', {
+    day: '2-digit',
+    month: '2-digit',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: true
+  }).format(fecha);
+};
+
 export function ListaFacturas() {
-  const { token } = useAuth();
+  const { token, usuario } = useAuth();
+
+  const puedeFiltrarCliente =
+    usuario?.rol === 'Administrador' ||
+    usuario?.rol === 'Encargado';
 
   const [facturas, setFacturas] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [filtroCliente, setFiltroCliente] = useState('');
+  const [filtroFecha, setFiltroFecha] = useState('');
 
   useEffect(() => {
     if (!token) {
@@ -50,6 +79,8 @@ export function ListaFacturas() {
     setLoading(true);
     setError('');
     setFacturas([]);
+    setFiltroCliente('');
+    setFiltroFecha('');
 
     FacturaService.getFacturas(token)
       .then((response) => {
@@ -63,7 +94,8 @@ export function ListaFacturas() {
             const fechaB = String(b.fecha).replace(' ', 'T');
 
             const diferencia =
-              new Date(fechaB).getTime() - new Date(fechaA).getTime();
+              new Date(fechaB).getTime() -
+              new Date(fechaA).getTime();
 
             return diferencia ||
               Number(b.id_factura) - Number(a.id_factura);
@@ -90,6 +122,41 @@ export function ListaFacturas() {
       activo = false;
     };
   }, [token]);
+
+  // Obtener los clientes sin repetirlos
+  const clientesDisponibles = Array.from(
+    new Map(
+      facturas.map((factura) => [
+        String(factura.id_cliente),
+        {
+          id: String(factura.id_cliente),
+          nombre: factura.cliente
+        }
+      ])
+    ).values()
+  ).sort((a, b) =>
+    a.nombre.localeCompare(b.nombre, 'es')
+  );
+
+  // Aplicar los filtros seleccionados
+  const facturasFiltradas = facturas.filter((factura) => {
+    const coincideCliente =
+      !puedeFiltrarCliente ||
+      filtroCliente === '' ||
+      String(factura.id_cliente) === filtroCliente;
+
+    const coincideFecha =
+      filtroFecha === '' ||
+      String(factura.fecha).substring(0, 10) === filtroFecha;
+
+    return coincideCliente && coincideFecha;
+  });
+
+  // Restablecer los filtros
+  const limpiarFiltros = () => {
+    setFiltroCliente('');
+    setFiltroFecha('');
+  };
 
   const colorEstado = (estado) => {
     switch (String(estado).trim().toLowerCase()) {
@@ -134,6 +201,130 @@ export function ListaFacturas() {
       >
         Listado de Facturas
       </Typography>
+      {puedeFiltrarCliente && (
+        <Box sx={{
+          display: 'flex',
+          justifyContent: 'flex-end',
+          mb: 3
+        }}>
+          <Button
+            component={Link}
+            to="/facturas/crear"
+            variant="contained"
+            color="success"
+          >
+            Registrar factura
+          </Button>
+        </Box>
+      )}
+
+      {!error && facturas.length > 0 && (
+        <Paper
+          elevation={2}
+          sx={{
+            p: 3,
+            mb: 3,
+            borderRadius: 2
+          }}
+        >
+          <Typography
+            variant="h6"
+            sx={{
+              mb: 3,
+              color: '#174A5B',
+              fontWeight: 'bold'
+            }}
+          >
+            Filtrar facturas
+          </Typography>
+
+          <Grid container spacing={2} alignItems="center">
+
+            {puedeFiltrarCliente && (
+              <Grid size={{ xs: 12, md: 4 }}>
+                <TextField
+                  select
+                  fullWidth
+                  label="Cliente"
+                  value={filtroCliente}
+                  onChange={(event) =>
+                    setFiltroCliente(event.target.value)
+                  }
+                  slotProps={{
+                    inputLabel: {
+                      shrink: true
+                    },
+                    select: {
+                      displayEmpty: true
+                    }
+                  }}
+                >
+                  <MenuItem value="">
+                    Todos los clientes
+                  </MenuItem>
+
+                  {clientesDisponibles.map((cliente) => (
+                    <MenuItem
+                      key={cliente.id}
+                      value={cliente.id}
+                    >
+                      {cliente.nombre}
+                    </MenuItem>
+                  ))}
+                </TextField>
+              </Grid>
+            )}
+
+            <Grid size={{
+              xs: 12,
+              md: puedeFiltrarCliente ? 4 : 6
+            }}>
+              <TextField
+                fullWidth
+                type="date"
+                label="Fecha"
+                value={filtroFecha}
+                onChange={(event) =>
+                  setFiltroFecha(event.target.value)
+                }
+                slotProps={{
+                  inputLabel: {
+                    shrink: true
+                  }
+                }}
+              />
+            </Grid>
+
+            <Grid size={{
+              xs: 12,
+              md: puedeFiltrarCliente ? 4 : 6
+            }}>
+              <Button
+                fullWidth
+                variant="outlined"
+                color="success"
+                startIcon={<FilterAltOffIcon />}
+                onClick={limpiarFiltros}
+                disabled={!filtroCliente && !filtroFecha}
+                sx={{ height: 56 }}
+              >
+                Limpiar filtros
+              </Button>
+            </Grid>
+
+          </Grid>
+
+          <Typography
+            variant="body2"
+            color="text.secondary"
+            sx={{ mt: 2 }}
+          >
+            Mostrando {facturasFiltradas.length} de{' '}
+            {facturas.length} facturas.
+          </Typography>
+
+        </Paper>
+      )}
 
       {error && (
         <Alert severity="error" sx={{ mb: 3 }}>
@@ -145,23 +336,39 @@ export function ListaFacturas() {
         <Alert severity="info">
           No hay facturas disponibles.
         </Alert>
+      ) : !error && facturasFiltradas.length === 0 ? (
+        <Alert severity="info">
+          No se encontraron facturas con los filtros seleccionados.
+        </Alert>
       ) : !error && (
         <TableContainer component={Paper} elevation={3}>
           <Table>
             <TableHead sx={{ backgroundColor: '#81D4FA' }}>
               <TableRow>
-                <TableCell><strong>N.º Factura</strong></TableCell>
-                <TableCell><strong>Fecha</strong></TableCell>
-                <TableCell><strong>Cliente</strong></TableCell>
+                <TableCell>
+                  <strong>N.º Factura</strong>
+                </TableCell>
+
+                <TableCell>
+                  <strong>Fecha</strong>
+                </TableCell>
+
+                <TableCell>
+                  <strong>Cliente</strong>
+                </TableCell>
+
                 <TableCell>
                   <strong>Estado</strong>
                 </TableCell>
+
                 <TableCell>
                   <strong>Estado de pago</strong>
                 </TableCell>
+
                 <TableCell align="right">
                   <strong>Total</strong>
                 </TableCell>
+
                 <TableCell align="center">
                   <strong>Detalle</strong>
                 </TableCell>
@@ -169,11 +376,19 @@ export function ListaFacturas() {
             </TableHead>
 
             <TableBody>
-              {facturas.map((factura) => (
+              {facturasFiltradas.map((factura) => (
                 <TableRow hover key={factura.id_factura}>
-                  <TableCell>{factura.id_factura}</TableCell>
-                  <TableCell>{factura.fecha}</TableCell>
-                  <TableCell>{factura.cliente}</TableCell>
+                  <TableCell>
+                    {factura.id_factura}
+                  </TableCell>
+
+                  <TableCell>
+                    {formatoFecha(factura.fecha)}
+                  </TableCell>
+
+                  <TableCell>
+                    {factura.cliente}
+                  </TableCell>
 
                   <TableCell>
                     <Chip
@@ -183,6 +398,7 @@ export function ListaFacturas() {
                       sx={{ fontWeight: 'bold' }}
                     />
                   </TableCell>
+
                   <TableCell>
                     <Chip
                       label={factura.estado_pago || 'No aplica'}

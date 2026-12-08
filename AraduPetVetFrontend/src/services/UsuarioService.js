@@ -47,3 +47,16 @@ export const actualizarRolUsuario = async (id, idRol, token) => {
   return response.data.result;
 };
 
+export const obtenerClientes = async (token) => {
+  const response = await axios.get(
+    `${API_URL}/usuario/clientes`,
+    {
+      headers: {
+        Authorization: `Bearer ${token}`
+      }
+    }
+  );
+
+  return response.data.result;
+};
+

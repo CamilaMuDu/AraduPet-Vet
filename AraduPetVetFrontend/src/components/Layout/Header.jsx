@@ -91,6 +91,9 @@ export default function Header() {
     { name: "Servicios", link: "/servicios/" },
     { name: "Citas", link: "/citas" },
     { name: "Factura", link: "/facturas" },
+    ...(puedeGestionar
+      ? [{ name: "Dashboard", link: "/dashboard" }]
+      : [])
   ];
 
   const mantenimientoItems = [
@@ -115,9 +118,7 @@ export default function Header() {
           to={item.link}
           color="primary"
         >
-          <Typography sx={{ textAlign: "center" }}>
-            {item.name}
-          </Typography>
+          <Typography sx={{ textAlign: "center" }}>{item.name}</Typography>
         </Button>
       ))}
 

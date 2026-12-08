@@ -252,4 +252,30 @@ class UsuarioController
             'result' => 'Rol actualizado correctamente'
         ]);
     }
+    
+    public function clientes()
+    {
+        if ($_SERVER['REQUEST_METHOD'] !== 'GET') {
+            http_response_code(405);
+
+            echo json_encode([
+                'status' => 405,
+                'result' => 'Método no permitido'
+            ]);
+
+            return;
+        }
+
+        UsuarioAuth::verificar([
+            'Administrador',
+            'Encargado'
+        ]);
+
+        $modelo = new UsuarioModel();
+
+        echo json_encode([
+            'status' => 200,
+            'result' => $modelo->obtenerClientes()
+        ]);
+    }
 }

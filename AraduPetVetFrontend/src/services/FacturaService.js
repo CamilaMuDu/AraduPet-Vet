@@ -19,6 +19,29 @@ class FacturaService {
       }
     });
   }
-}
 
+  crearFactura(datos, token) {
+    return axios.post(BASE_URL + '/create', datos, {
+      headers: {
+        Authorization: `Bearer ${token}`
+      }
+    });
+  }
+
+  facturarProforma(idFactura, datos, token) {
+    return axios.put(BASE_URL + '/update/' + idFactura, datos, {
+      headers: {
+        Authorization: `Bearer ${token}`
+      }
+    });
+  }
+
+  getVeterinarios(token) {
+    return axios.get(BASE_URL + '/veterinarios', {
+      headers: {
+        Authorization: `Bearer ${token}`
+      }
+    });
+  }
+}
 export default new FacturaService();

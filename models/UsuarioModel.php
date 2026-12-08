@@ -218,4 +218,22 @@ class UsuarioModel
             return null;
         }
     }
+
+    public function obtenerClientes()
+    {
+        $vSql = "SELECT
+                    u.id_usuario,
+                    u.nombre,
+                    u.correo
+                FROM usuario u
+                INNER JOIN rol r
+                    ON u.id_rol = r.id_rol
+                INNER JOIN estado_usuario eu
+                    ON u.id_estado_usuario = eu.id_estado_usuario
+                WHERE r.nombre = 'Cliente'
+                    AND eu.nombre = 'Activo'
+                ORDER BY u.nombre DESC";
+
+        return $this->enlace->executeSQL($vSql) ?? [];
+    }
 }

@@ -36,6 +36,8 @@ import { ListMovies } from "./components/Movie/listMovies.jsx";
 import { DetailMovie } from "./components/Movie/detailMovie.jsx";
 import { CatalogMovies } from "./components/Movie/catalogoMovies.jsx";
 import ListaUsuarios from "./components/Usuario/ListaUsuarios";
+import { RegistrarFactura } from "./components/Factura/RegistrarFactura.jsx";
+import { Dashboard } from "./components/Dashboard/Dashboard.jsx";
 
 
 const rutas = createBrowserRouter([
@@ -104,6 +106,10 @@ const rutas = createBrowserRouter([
                 ),
                 children: [
                   {
+                    path: "/dashboard",
+                    element: <Dashboard />,
+                  },
+                  {
                     path: "/citas/nueva",
                     element: <RegistroReservaAdmin />,
                   },
@@ -132,8 +138,8 @@ const rutas = createBrowserRouter([
                     element: <DetalleHorario />,
                   },
                   {
-                      path: '/horarios/bloqueos/detalle/:id',
-                      element: <DetalleBloqueoHorario />,
+                    path: '/horarios/bloqueos/detalle/:id',
+                    element: <DetalleBloqueoHorario />,
                   },
                   {
                     path: "/veterinarios/mantenimiento",
@@ -150,6 +156,14 @@ const rutas = createBrowserRouter([
                   {
                     path: "/veterinarios/detalle/:id",
                     element: <DetalleDoctor />,
+                  },
+                  {
+                    path: "/facturas/crear",
+                    element: <RegistrarFactura />,
+                  },
+                  {
+                    path: "/facturas/proforma/:id",
+                    element: <RegistrarFactura />,
                   },
                 ],
               },

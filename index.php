@@ -31,6 +31,7 @@ require_once "models/FacturaModel.php";
 require_once __DIR__ . "/models/DoctorModel.php";
 require_once __DIR__ . "/models/UsuarioModel.php";
 require_once __DIR__ . "/models/ReservaModel.php";
+require_once __DIR__ . "/models/DashboardModel.php";
 
 
 /***--- Agregar todos los controladores*/
@@ -42,6 +43,7 @@ require_once "controllers/FacturaController.php";
 require_once __DIR__ . "/controllers/DoctorController.php";
 require_once __DIR__ . "/controllers/UsuarioController.php";
 require_once __DIR__ . "/controllers/ReservaController.php";
+require_once __DIR__ . "/controllers/DashboardController.php";   
 
 //Enrutador
 require_once "routes/RoutesController.php";

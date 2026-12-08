@@ -15,10 +15,11 @@ class ServicioModel
     {
         try {
             $sql = "SELECT id_servicio, nombre, descripcion,
-                           imagen_url, precio, duracion_minutos,
-                           requiere_ayuno, requiere_cita_previa, estado
-                    FROM servicio
-                    WHERE estado = 1";
+                imagen_url, precio, porcentaje_iva,
+                duracion_minutos, requiere_ayuno,
+                requiere_cita_previa, estado
+            FROM servicio
+            WHERE estado = 1";
 
             return $this->db->executeSQL($sql);
 
@@ -41,10 +42,11 @@ class ServicioModel
             }
 
             $sql = "SELECT id_servicio, nombre, descripcion,
-                           imagen_url, precio, duracion_minutos,
-                           requiere_ayuno, requiere_cita_previa, estado
-                    FROM servicio
-                    WHERE id_servicio = $id AND estado = 1";
+                imagen_url, precio, porcentaje_iva,
+                duracion_minutos, requiere_ayuno,
+                requiere_cita_previa, estado
+            FROM servicio
+            WHERE id_servicio = $id AND estado = 1";
 
             $resultado = $this->db->executeSQL($sql);
 
