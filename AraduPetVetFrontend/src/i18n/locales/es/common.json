@@ -1,0 +1,86 @@
+{
+  "navigation": {
+    "home": "Inicio",
+    "products": "Productos",
+    "services": "Servicios",
+    "appointments": "Citas",
+    "billing": "Factura",
+    "maintenance": "Mantenimientos",
+    "veterinarians": "Veterinarios",
+    "schedules": "Horarios",
+    "users": "Usuarios",
+    "dashboard": "Dashboard"
+  },
+  "account": {
+    "connectedUser": "Usuario conectado",
+    "role": "Rol",
+    "logOut": "Cerrar sesión"
+  },
+  "roles": {
+    "Administrador": "Administrador",
+    "Encargado": "Encargado",
+    "Cliente": "Cliente"
+  },
+  "header": {
+    "cart": "Compras",
+    "goToCart": "Ir al carrito",
+    "notifications": "Notificaciones",
+    "showMore": "Mostrar más opciones"
+  },
+  "language": {
+    "select": "Seleccionar idioma",
+    "es": "Español",
+    "en": "English"
+  },
+  "footer": {
+    "designedBy": "Diseñado por:",
+    "vetManagement": "Gestión Veterinaria",
+    "copyright": "© {{year}} AraduPetVet. Todos los derechos reservados."
+  },
+  "home": {
+    "welcome": "Bienvenido a AraduPetVet",
+    "description": "Sistema de gestión de citas y trámites veterinarios."
+  },
+  "general": {
+    "save": "Guardar",
+    "cancel": "Cancelar",
+    "back": "Volver",
+    "create": "Crear",
+    "edit": "Editar",
+    "delete": "Eliminar",
+    "details": "Detalle",
+    "loading": "Cargando...",
+    "search": "Buscar",
+    "close": "Cerrar",
+    "yes": "Sí",
+    "no": "No"
+  },
+  "notFound": {
+    "title": "Página no encontrada",
+    "description": "La página que estás buscando no existe o ha sido movida.",
+    "goHome": "Volver al inicio"
+  },
+  "states": {
+    "Pendiente": "Pendiente",
+    "Confirmada": "Confirmada",
+    "Completada": "Completada",
+    "Cancelada": "Cancelada",
+    "Proforma": "Proforma",
+    "Facturado": "Facturado",
+    "Pagada": "Pagada",
+    "Activo": "Activo",
+    "Inactivo": "Inactivo",
+    "Bloqueado": "Bloqueado",
+    "No aplica": "No aplica",
+    "Sin estado": "Sin estado"
+  },
+  "weekDays": {
+    "Lunes": "Lunes",
+    "Martes": "Martes",
+    "Miércoles": "Miércoles",
+    "Jueves": "Jueves",
+    "Viernes": "Viernes",
+    "Sábado": "Sábado",
+    "Domingo": "Domingo"
+  }
+}

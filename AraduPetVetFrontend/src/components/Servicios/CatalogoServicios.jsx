@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import React, { useEffect, useState } from 'react';
 import { Box, Typography, TextField, CircularProgress, Alert, Container } from '@mui/material';
 import SearchIcon from '@mui/icons-material/Search';
@@ -5,6 +6,7 @@ import ServicioService from '../../services/ServiciosService';
 import { ListCardServicios } from './ListCardServicios';
 
 export const CatalogoServicios = () => {
+    const { t } = useTranslation('catalog');
     const [servicios, setServicios] = useState([]);
     const [searchTerm, setSearchTerm] = useState('');
     const [loading, setLoading] = useState(true);
@@ -19,7 +21,7 @@ export const CatalogoServicios = () => {
             setError(null);
         } catch (err) {
             console.error("Error al cargar el catálogo de servicios:", err);
-            setError("No se pudieron cargar los servicios del catálogo.");
+            setError('services.errors.loadCatalog');
         } finally {
             setLoading(false);
         }
@@ -52,7 +54,7 @@ export const CatalogoServicios = () => {
                 color="primary" 
                 sx={{ fontWeight: 500, mb: 3, textAlign: 'left' }}
             >
-                Catálogo de servicios
+                {t('services.catalog.title')}
             </Typography>
 
             {/* Buscador alineado a la izquierda con separación inferior */}
@@ -60,7 +62,7 @@ export const CatalogoServicios = () => {
                 <TextField
                     fullWidth
                     variant="outlined"
-                    placeholder="Buscar servicio por nombre..."
+                    placeholder={t('services.catalog.searchPlaceholder')}
                     value={searchTerm}
                     onChange={(e) => setSearchTerm(e.target.value)}
                     InputProps={{
@@ -70,7 +72,7 @@ export const CatalogoServicios = () => {
                 />
             </Box>
 
-            {error && <Alert severity="error" sx={{ mb: 2 }}>{error}</Alert>}
+            {error && <Alert severity="error" sx={{ mb: 2 }}>{t(error, { defaultValue: error })}</Alert>}
 
             {/* Grid de 3 columnas alineado y uniforme */}
             <Box 
@@ -91,7 +93,7 @@ export const CatalogoServicios = () => {
                 ) : (
                     <Box gridColumn="1 / -1">
                         <Typography variant="body1" align="center" color="text.secondary">
-                            No se encontraron servicios que coincidan con la búsqueda.
+                            {t('services.catalog.noMatches')}
                         </Typography>
                     </Box>
                 )}

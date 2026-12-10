@@ -4,19 +4,19 @@ import { METODOS_PAGO } from './FacturaCalculos';
 const vacioANulo = (valor, valorOriginal) =>
     valorOriginal === '' || valorOriginal === null ? null : valor;
 
-export const facturaSchema = yup.object().shape({
+export const facturaSchema = (t) => yup.object().shape({
 
     id_cliente: yup.number()
-        .typeError('Debe seleccionar un cliente')
+        .typeError(t('facturaSchema.debeSeleccionarUnCliente'))
         .integer()
-        .positive('Debe seleccionar un cliente')
-        .required('El cliente es obligatorio'),
+        .positive(t('facturaSchema.debeSeleccionarUnCliente'))
+        .required(t('facturaSchema.elClienteEsObligatorio')),
 
     id_doctor: yup.number()
-        .typeError('Debe seleccionar un veterinario')
+        .typeError(t('facturaSchema.debeSeleccionarUnVeterinario'))
         .integer()
-        .positive('Debe seleccionar un veterinario')
-        .required('El veterinario es obligatorio'),
+        .positive(t('facturaSchema.debeSeleccionarUnVeterinario'))
+        .required(t('facturaSchema.elVeterinarioEsObligatorio')),
 
     detalles: yup.array()
         .of(
@@ -25,63 +25,63 @@ export const facturaSchema = yup.object().shape({
                 tipo: yup.string()
                     .oneOf(
                         ['Producto', 'Servicio'],
-                        'Seleccione un tipo válido'
+                        t('facturaSchema.seleccioneUnTipoValido')
                     )
-                    .required('El tipo es obligatorio'),
+                    .required(t('facturaSchema.elTipoEsObligatorio')),
 
                 id: yup.number()
-                    .typeError('Seleccione un elemento')
+                    .typeError(t('facturaSchema.seleccioneUnElemento'))
                     .integer()
-                    .positive('Seleccione un elemento')
-                    .required('El elemento es obligatorio'),
+                    .positive(t('facturaSchema.seleccioneUnElemento'))
+                    .required(t('facturaSchema.elElementoEsObligatorio')),
 
                 cantidad: yup.number()
-                    .typeError('Ingrese una cantidad válida')
-                    .integer('Solo se permiten números enteros')
-                    .min(1, 'La cantidad mínima es 1')
-                    .max(2147483647, 'Cantidad demasiado grande')
-                    .required('La cantidad es obligatoria'),
+                    .typeError(t('facturaSchema.ingreseUnaCantidadValida'))
+                    .integer(t('facturaSchema.soloSePermitenNumerosEnteros'))
+                    .min(1, t('facturaSchema.laCantidadMinimaEs1'))
+                    .max(2147483647, t('facturaSchema.cantidadDemasiadoGrande'))
+                    .required(t('facturaSchema.laCantidadEsObligatoria')),
 
                 observaciones: yup.string()
                     .trim()
-                    .max(150, 'Máximo 150 caracteres')
+                    .max(150, t('facturaSchema.max150'))
                     .nullable()
             })
         )
-        .min(1, 'Debe agregar al menos un producto o servicio')
+        .min(1, t('facturaSchema.debeAgregarAlMenosUnProductoOServicio'))
         .required(),
 
     porcentaje_descuento: yup.number()
         .transform(vacioANulo)
-        .typeError('Ingrese un porcentaje válido')
-        .min(0, 'El descuento no puede ser negativo')
-        .max(100, 'El descuento no puede ser mayor a 100 %')
+        .typeError(t('facturaSchema.porcentajeInvalido'))
+        .min(0, t('facturaSchema.descuentoNegativo'))
+        .max(100, t('facturaSchema.descuentoMayor100'))
         .nullable(),
 
     metodo_pago: yup.string()
-        .oneOf(METODOS_PAGO, 'Seleccione el método de pago')
-        .required('Seleccione el método de pago'),
+        .oneOf(METODOS_PAGO, t('facturaSchema.seleccionarPago'))
+        .required(t('facturaSchema.seleccionarPago')),
 
     monto_recibido: yup.number()
         .transform(vacioANulo)
-        .typeError('Ingrese un monto válido')
+        .typeError(t('facturaSchema.montoInvalido'))
         .nullable()
         .when('metodo_pago', {
             is: 'Efectivo',
             then: (esquema) => esquema
-                .required('Ingrese el monto recibido')
-                .positive('El monto debe ser mayor a cero')
-                .max(99999999.99, 'Monto demasiado grande'),
+                .required(t('facturaSchema.montoRecibido'))
+                .positive(t('facturaSchema.montoPositivo'))
+                .max(99999999.99, t('facturaSchema.montoGrande')),
             otherwise: (esquema) => esquema.notRequired()
         }),
 
     referencia_pago: yup.string()
         .trim()
-        .max(50, 'Máximo 50 caracteres')
+        .max(50, t('facturaSchema.max50'))
         .nullable(),
 
     observaciones: yup.string()
         .trim()
-        .max(255, 'Máximo 255 caracteres')
+        .max(255, t('facturaSchema.max255'))
         .nullable()
 });

@@ -1,19 +1,22 @@
+import { useTranslation } from 'react-i18next';
 import { Box, Stack, Tooltip, Typography } from '@mui/material';
 import PropTypes from 'prop-types';
 
 export function GraficoBarras({
     datos,
     formatoValor = (valor) => valor,
-    mensajeVacio = 'No hay datos para mostrar.',
+    mensajeVacio,
     descripcion,
     anchoEtiqueta = 150
 }) {
+    const { t } = useTranslation('dashboard');
+    const mensajeVacioVisible = mensajeVacio ?? t('dinamico.sinDatos');
     const maximo = Math.max(0, ...datos.map((dato) => Number(dato.valor) || 0));
 
     if (!datos.length) {
         return (
             <Typography variant="body2" color="text.secondary" sx={{ py: 3 }}>
-                {mensajeVacio}
+                {mensajeVacioVisible}
             </Typography>
         );
     }

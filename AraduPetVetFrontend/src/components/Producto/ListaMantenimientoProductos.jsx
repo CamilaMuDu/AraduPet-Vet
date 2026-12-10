@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import React, { useEffect, useState } from 'react';
 import {
     Alert,
@@ -28,6 +29,7 @@ import { useNavigate } from 'react-router-dom';
 import ProductoService from '../../services/ProductoService';
 
 export function ListaMantenimientoProductos() {
+    const { t } = useTranslation('catalog');
     const [productos, setProductos] = useState([]);
     const [cargando, setCargando] = useState(true);
     const [error, setError] = useState('');
@@ -45,7 +47,7 @@ export function ListaMantenimientoProductos() {
             })
             .catch((err) => {
                 console.error(err);
-                setError('No se pudieron cargar los productos.');
+                setError('products.errors.load');
                 setCargando(false);
             });
     };
@@ -74,7 +76,7 @@ export function ListaMantenimientoProductos() {
 
             setNotificacion({
                 abierto: true,
-                mensaje: 'Producto eliminado correctamente.',
+                mensaje: 'products.messages.deleted',
                 tipo: 'success'
             });
 
@@ -87,7 +89,7 @@ export function ListaMantenimientoProductos() {
 
             setNotificacion({
                 abierto: true,
-                mensaje: 'No se pudo eliminar el producto.',
+                mensaje: 'products.errors.delete',
                 tipo: 'error'
             });
 
@@ -128,7 +130,7 @@ export function ListaMantenimientoProductos() {
                 }}
             >
                 <Typography variant="h4" component="h1" color="primary">
-                    Mantenimiento de productos
+                    {t('products.maintenance.title')}
                 </Typography>
 
                 <Button
@@ -136,19 +138,19 @@ export function ListaMantenimientoProductos() {
                     startIcon={<AddIcon />}
                     onClick={() => navigate('/productos/crear')}
                 >
-                    Registrar producto
+                    {t('products.actions.register')}
                 </Button>
             </Box>
 
             {error && (
                 <Alert severity="error" sx={{ mb: 2 }}>
-                    {error}
+                    {t(error, { defaultValue: error })}
                 </Alert>
             )}
 
             {!error && productos.length === 0 ? (
                 <Alert severity="info">
-                    No hay productos registrados.
+                    {t('products.maintenance.empty')}
                 </Alert>
             ) : (
                 <TableContainer component={Paper}>
@@ -156,12 +158,12 @@ export function ListaMantenimientoProductos() {
                         <TableHead>
                             <TableRow sx={{ backgroundColor: '#E1F5FE' }}>
                                 <TableCell><strong>ID</strong></TableCell>
-                                <TableCell><strong>Nombre</strong></TableCell>
-                                <TableCell><strong>Categoría</strong></TableCell>
-                                <TableCell><strong>Precio</strong></TableCell>
-                                <TableCell><strong>Marca</strong></TableCell>
-                                <TableCell><strong>Existencias</strong></TableCell>
-                                <TableCell align="center"><strong>Acciones</strong></TableCell>
+                                <TableCell><strong>{t('products.fields.name')}</strong></TableCell>
+                                <TableCell><strong>{t('products.fields.category')}</strong></TableCell>
+                                <TableCell><strong>{t('products.fields.price')}</strong></TableCell>
+                                <TableCell><strong>{t('products.fields.brand')}</strong></TableCell>
+                                <TableCell><strong>{t('products.fields.stock')}</strong></TableCell>
+                                <TableCell align="center"><strong>{t('products.fields.actions')}</strong></TableCell>
                             </TableRow>
                         </TableHead>
 
@@ -188,7 +190,7 @@ export function ListaMantenimientoProductos() {
                                             onClick={() =>
                                                 navigate(`/productos/editar/${producto.id_producto}`)
                                             }
-                                            title="Editar producto"
+                                            title={t('products.actions.edit')}
                                         >
                                             <EditIcon />
                                         </IconButton>
@@ -196,7 +198,7 @@ export function ListaMantenimientoProductos() {
                                         <IconButton
                                             color="error"
                                             onClick={() => manejarEliminar(producto.id_producto)}
-                                            title="Eliminar producto"
+                                            title={t('products.actions.delete')}
                                         >
                                             <DeleteIcon />
                                         </IconButton>
@@ -213,17 +215,17 @@ export function ListaMantenimientoProductos() {
                 maxWidth="xs"
                 fullWidth
             >
-                <DialogTitle>Confirmar eliminación</DialogTitle>
+                <DialogTitle>{t('products.confirm.title')}</DialogTitle>
 
                 <DialogContent>
                     <DialogContentText>
-                        ¿Estás seguro de que deseas eliminar este producto?
+                        {t('products.confirm.delete')}
                     </DialogContentText>
                 </DialogContent>
 
                 <DialogActions sx={{ px: 3, pb: 2 }}>
                     <Button onClick={cancelarEliminar} color="inherit">
-                        Cancelar
+                        {t('common:general.cancel')}
                     </Button>
 
                     <Button
@@ -231,7 +233,7 @@ export function ListaMantenimientoProductos() {
                         color="error"
                         variant="contained"
                     >
-                        Eliminar
+                        {t('common:general.delete')}
                     </Button>
                 </DialogActions>
             </Dialog>
@@ -248,7 +250,7 @@ export function ListaMantenimientoProductos() {
                     variant="filled"
                     sx={{ width: '100%' }}
                 >
-                    {notificacion.mensaje}
+                    {t(notificacion.mensaje, { defaultValue: notificacion.mensaje })}
                 </Alert>
             </Snackbar>
         </Container>

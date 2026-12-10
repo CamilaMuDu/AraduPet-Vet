@@ -1,3 +1,5 @@
+import { traducirMensajeBackend } from '../../i18n/traducirMensajeBackend';
+import { useTranslation } from 'react-i18next';
 import React, { useEffect, useState } from 'react';
 import {
     Alert,
@@ -29,6 +31,8 @@ import DoctorService from '../../services/DoctorService';
 import VisibilityIcon from '@mui/icons-material/Visibility';
 
 export function ListaMantenimientoDoctores() {
+  const { t, i18n } = useTranslation('management');
+
     const [doctores, setDoctores] = useState([]);
     const [cargando, setCargando] = useState(true);
     const [error, setError] = useState('');
@@ -46,7 +50,7 @@ export function ListaMantenimientoDoctores() {
             })
             .catch((err) => {
                 console.error(err);
-                setError('No se pudieron cargar los veterinarios.');
+                setError(t('listaMantenimientoDoctores.noSePudieronCargarLosVeterinarios'));
                 setCargando(false);
             });
     };
@@ -76,7 +80,7 @@ export function ListaMantenimientoDoctores() {
 
             setNotificacion({
                 abierto: true,
-                mensaje: 'Veterinario eliminado correctamente.',
+                mensaje: t('listaMantenimientoDoctores.veterinarioEliminadoCorrectamente'),
                 tipo: 'success'
             });
 
@@ -91,7 +95,7 @@ export function ListaMantenimientoDoctores() {
             setNotificacion({
                 abierto: true,
                 mensaje: error.response?.data?.mensaje ||
-                    'No se pudo eliminar el veterinario.',
+                    t('listaMantenimientoDoctores.noSePudoEliminarElVeterinario'),
                 tipo: 'error'
             });
 
@@ -132,7 +136,7 @@ export function ListaMantenimientoDoctores() {
                 }}
             >
                 <Typography variant="h4" component="h1" color="primary">
-                    Mantenimiento de veterinarios
+                    {t('listaMantenimientoDoctores.mantenimientoDeVeterinarios')}
                 </Typography>
 
                 <Button
@@ -140,33 +144,33 @@ export function ListaMantenimientoDoctores() {
                     startIcon={<AddIcon />}
                     onClick={() => navigate('/doctores/crear')}
                 >
-                    Registrar veterinario
+                    {t('listaMantenimientoDoctores.registrarVeterinario')}
                 </Button>
             </Box>
 
             {error && (
                 <Alert severity="error" sx={{ mb: 2 }}>
-                    {error}
+                    {traducirMensajeBackend(error, i18n.resolvedLanguage)}
                 </Alert>
             )}
 
             {!error && doctores.length === 0 ? (
                 <Alert severity="info">
-                    No hay veterinarios registrados.
+                    {t('listaMantenimientoDoctores.noHayVeterinariosRegistrados')}
                 </Alert>
             ) : (
                 <TableContainer component={Paper}>
                     <Table>
                         <TableHead>
                             <TableRow sx={{ backgroundColor: '#E1F5FE' }}>
-                                <TableCell><strong>ID</strong></TableCell>
-                                <TableCell><strong>Nombre</strong></TableCell>
-                                <TableCell><strong>Identificación</strong></TableCell>
-                                <TableCell><strong>Teléfono</strong></TableCell>
-                                <TableCell><strong>Correo</strong></TableCell>
-                                <TableCell><strong>Especialidad</strong></TableCell>
+                                <TableCell><strong>{t('listaMantenimientoDoctores.id')}</strong></TableCell>
+                                <TableCell><strong>{t('listaMantenimientoDoctores.nombre')}</strong></TableCell>
+                                <TableCell><strong>{t('listaMantenimientoDoctores.identificacion')}</strong></TableCell>
+                                <TableCell><strong>{t('listaMantenimientoDoctores.telefono')}</strong></TableCell>
+                                <TableCell><strong>{t('listaMantenimientoDoctores.correo')}</strong></TableCell>
+                                <TableCell><strong>{t('listaMantenimientoDoctores.especialidad')}</strong></TableCell>
                                 <TableCell align="center">
-                                    <strong>Acciones</strong>
+                                    <strong>{t('listaMantenimientoDoctores.acciones')}</strong>
                                 </TableCell>
                             </TableRow>
                         </TableHead>
@@ -188,7 +192,7 @@ export function ListaMantenimientoDoctores() {
                                             <IconButton
                                                 color="info"
                                                 onClick={() => navigate(`/veterinarios/detalle/${doctor.id_doctor}`)}
-                                                title="Ver detalle del veterinario"
+                                                title={t('listaMantenimientoDoctores.verDetalleDelVeterinario')}
                                                 size="small"
                                             >
                                                 <VisibilityIcon />
@@ -197,7 +201,7 @@ export function ListaMantenimientoDoctores() {
                                             <IconButton
                                                 color="primary"
                                                 onClick={() => navigate(`/doctores/editar/${doctor.id_doctor}`)}
-                                                title="Editar veterinario"
+                                                title={t('listaMantenimientoDoctores.editarVeterinario')}
                                                 size="small"
                                             >
                                                 <EditIcon />
@@ -206,7 +210,7 @@ export function ListaMantenimientoDoctores() {
                                             <IconButton
                                                 color="error"
                                                 onClick={() => manejarEliminar(doctor.id_doctor)}
-                                                title="Eliminar veterinario"
+                                                title={t('listaMantenimientoDoctores.eliminarVeterinario')}
                                                 size="small"
                                             >
                                                 <DeleteIcon />
@@ -226,17 +230,17 @@ export function ListaMantenimientoDoctores() {
                 maxWidth="xs"
                 fullWidth
             >
-                <DialogTitle>Confirmar eliminación</DialogTitle>
+                <DialogTitle>{t('listaMantenimientoDoctores.confirmarEliminacion')}</DialogTitle>
 
                 <DialogContent>
                     <DialogContentText>
-                        ¿Seguro deseas eliminar este veterinario?
+                        {t('listaMantenimientoDoctores.seguroDeseasEliminarEsteVeterinario')}
                     </DialogContentText>
                 </DialogContent>
 
                 <DialogActions sx={{ px: 3, pb: 2 }}>
                     <Button onClick={cancelarEliminar} color="inherit">
-                        Cancelar
+                        {t('listaMantenimientoDoctores.cancelar')}
                     </Button>
 
                     <Button
@@ -244,7 +248,7 @@ export function ListaMantenimientoDoctores() {
                         color="error"
                         variant="contained"
                     >
-                        Eliminar
+                        {t('listaMantenimientoDoctores.eliminar')}
                     </Button>
                 </DialogActions>
             </Dialog>
@@ -261,7 +265,7 @@ export function ListaMantenimientoDoctores() {
                     variant="filled"
                     sx={{ width: '100%' }}
                 >
-                    {notificacion.mensaje}
+                    {traducirMensajeBackend(notificacion.mensaje, i18n.resolvedLanguage)}
                 </Alert>
             </Snackbar>
         </Container>

@@ -1,0 +1,49 @@
+{
+  "tableMovies": {
+    "crear": "Crear",
+    "selected": "selected",
+    "mantenimientoPeliculas": "Mantenimiento Peliculas",
+    "borrar": "Borrar",
+    "actualizar": "Actualizar",
+    "filterList": "Filter list",
+    "cargando": "Cargando...",
+    "error": "Error:",
+    "verDetalle": "Ver detalle",
+    "filasPorPagina": "Filas por página",
+    "espaciado": "Espaciado",
+    "columns": {
+      "title": "Título",
+      "year": "Año",
+      "time": "Minutos",
+      "detail": "Detalle"
+    },
+    "paginaDeTotal": "{{desde}}–{{hasta}} de {{total}} página(s)"
+  },
+  "catalogoMovies": {
+    "cargando": "Cargando..",
+    "error": "Error:"
+  },
+  "detailMovie": {
+    "cargando": "Cargando...",
+    "error": "Error:",
+    "ticketPelicula": "Ticket pelicula",
+    "tiempo": "Tiempo:",
+    "minutos": "minutos",
+    "idioma": "Idioma:",
+    "director": "Director:",
+    "generos": "Generos:",
+    "actores": "Actores:",
+    "regresar": "Regresar"
+  },
+  "listCardMovie": {
+    "tiempo": "Tiempo:",
+    "minutos": "minutos",
+    "idioma": "Idioma:",
+    "detalle": "Detalle",
+    "comprar": "Comprar"
+  },
+  "listMovies": {
+    "cargando": "Cargando..",
+    "error": "Error:"
+  }
+}

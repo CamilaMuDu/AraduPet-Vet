@@ -1,6 +1,6 @@
 import axios from "axios";
 
-const API_URL = "http://localhost/AraduPetVet";
+const API_URL = import.meta.env.VITE_BASE_URL.replace(/\/$/, "");
 
 export const loginUsuario = async (correo, contrasena) => {
   const response = await axios.post(`${API_URL}/usuario/login`, {

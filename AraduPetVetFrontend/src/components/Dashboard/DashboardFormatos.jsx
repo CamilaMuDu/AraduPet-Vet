@@ -1,3 +1,4 @@
+import i18n from '../../i18n/i18n';
 export const formatoColones = (valor) =>
     new Intl.NumberFormat('es-CR', {
         style: 'currency',
@@ -8,12 +9,12 @@ export const formatoColones = (valor) =>
 
 export const formatoUnidades = (valor) => {
     const cantidad = Number(valor) || 0;
-    return `${cantidad} ${cantidad === 1 ? 'unidad' : 'unidades'}`;
+    return i18n.t('dashboard:dinamico.unidades', { count: cantidad });
 };
 
 export const formatoCitas = (valor) => {
     const cantidad = Number(valor) || 0;
-    return `${cantidad} ${cantidad === 1 ? 'cita' : 'citas'}`;
+    return i18n.t('dashboard:dinamico.citas', { count: cantidad });
 };
 
 export const textoSobreColor = (colorHex) => {

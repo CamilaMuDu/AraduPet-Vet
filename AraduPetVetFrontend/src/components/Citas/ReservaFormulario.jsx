@@ -1,3 +1,6 @@
+import { traducirMensajeBackend } from '../../i18n/traducirMensajeBackend';
+import { useTranslation } from 'react-i18next';
+import 'dayjs/locale/en';
 import { useEffect, useMemo, useState } from 'react';
 import {
   Alert,
@@ -25,61 +28,61 @@ import { useAuth } from '../../context/AuthContext';
 import ReservaService from '../../services/ReservaService';
 import ServiciosService from '../../services/ServiciosService';
 
-const esquema = yup.object({
+const esquema = (t) => yup.object({
   id_cliente: yup
     .number()
     .integer()
     .positive()
-    .required('Seleccione un cliente.'),
+    .required(t('reservaFormulario.seleccioneUnCliente')),
 
   id_mascota: yup
     .number()
     .integer()
     .positive()
-    .required('Seleccione una mascota.'),
+    .required(t('reservaFormulario.seleccioneUnaMascota')),
 
   id_servicio: yup
     .number()
     .integer()
     .positive()
-    .required('Seleccione un servicio.'),
+    .required(t('reservaFormulario.seleccioneUnServicio')),
 
   fecha: yup
     .string()
-    .required('Seleccione una fecha.')
-    .matches(/^\d{4}-\d{2}-\d{2}$/, 'Fecha inválida.')
+    .required(t('reservaFormulario.seleccioneUnaFecha'))
+    .matches(/^\d{4}-\d{2}-\d{2}$/, t('reservaFormulario.fechaInvalida'))
     .test(
       'vigente',
-      'La fecha no puede ser anterior a hoy.',
+      t('reservaFormulario.laFechaNoPuedeSerAnteriorAHoy'),
       (valor) => !valor || !dayjs(valor).isBefore(dayjs(), 'day')
     ),
 
   hora_inicio: yup
     .string()
-    .required('Seleccione una hora disponible.'),
+    .required(t('reservaFormulario.seleccioneUnaHoraDisponible')),
 
   motivo_consulta: yup
     .string()
     .trim()
-    .required('Indique el motivo.')
+    .required(t('reservaFormulario.indiqueElMotivo'))
     .max(100),
 
   resp_vacunas_al_dia: yup
     .string()
-    .required('Indique si tiene vacunas al día.'),
+    .required(t('reservaFormulario.indiqueSiTieneVacunasAlDia')),
 
   resp_sintomas: yup
     .string()
     .trim()
     .required(
-      'Describa los síntomas; si no hay, escriba Ninguno.'
+      t('reservaFormulario.describaLosSintomasSiNoHayEscribaNinguno')
     )
     .max(100),
 
   resp_dieta_actual: yup
     .string()
     .trim()
-    .required('Indique la dieta actual.')
+    .required(t('reservaFormulario.indiqueLaDietaActual'))
     .max(150)
 });
 
@@ -88,11 +91,11 @@ const lista = (response) => {
   return Array.isArray(data) ? data : [];
 };
 
-const mensajeError = (err) =>
+const mensajeError = (err, t) =>
   err.response?.data?.result?.mensaje ||
   err.response?.data?.mensaje ||
   err.message ||
-  'Error de registro';
+  t('reservaFormulario.errorDeRegistro');
 
 const formatoCRC = (valor) =>
   new Intl.NumberFormat('es-CR', {
@@ -106,6 +109,8 @@ export default function ReservaFormulario({
   alCancelar,
   administrativo = false
 }) {
+  const { t, i18n } = useTranslation('reservations');
+
   const { usuario } = useAuth();
 
   const [clientes, setClientes] = useState([]);
@@ -163,7 +168,7 @@ export default function ReservaFormulario({
           setClientes(lista(respuesta));
         })
         .catch((err) => {
-          setError(mensajeError(err));
+          setError(mensajeError(err, t));
         });
     }
 
@@ -182,7 +187,7 @@ export default function ReservaFormulario({
           );
         })
         .catch((err) => {
-          setError(mensajeError(err));
+          setError(mensajeError(err, t));
         });
     }
   }, [administrativo, servicioInicial]);
@@ -203,7 +208,7 @@ export default function ReservaFormulario({
       })
       .catch((err) => {
         if (vigente) {
-          setError(mensajeError(err));
+          setError(mensajeError(err, t));
         }
       });
 
@@ -234,7 +239,7 @@ export default function ReservaFormulario({
       })
       .catch((err) => {
         if (vigente) {
-          setError(mensajeError(err));
+          setError(mensajeError(err, t));
         }
       })
       .finally(() => {
@@ -272,7 +277,7 @@ export default function ReservaFormulario({
     setError('');
 
     try {
-      await esquema.validate(form, {
+      await esquema(t).validate(form, {
         abortEarly: false
       });
 
@@ -296,7 +301,7 @@ export default function ReservaFormulario({
 
         setErrores(nuevosErrores);
       } else {
-        setError(mensajeError(err));
+        setError(mensajeError(err, t));
       }
     } finally {
       setGuardando(false);
@@ -340,12 +345,12 @@ export default function ReservaFormulario({
         color="primary"
         sx={{ mb: 3 }}
       >
-        Registrar nueva reserva
+        {t('reservaFormulario.registrarNuevaReserva')}
       </Typography>
 
       {error && (
         <Alert severity="error" sx={{ mb: 2 }}>
-          {error}
+          {traducirMensajeBackend(error, i18n.resolvedLanguage)}
         </Alert>
       )}
 
@@ -356,11 +361,11 @@ export default function ReservaFormulario({
               fullWidth
               error={!!errores.id_cliente}
             >
-              <InputLabel>Cliente</InputLabel>
+              <InputLabel>{t('reservaFormulario.cliente')}</InputLabel>
 
               <Select
                 value={form.id_cliente}
-                label="Cliente"
+                label={t('reservaFormulario.cliente')}
                 onChange={(event) =>
                   actualizar(
                     'id_cliente',
@@ -380,7 +385,7 @@ export default function ReservaFormulario({
             </FormControl>
           ) : (
             <TextField
-              label="Cliente"
+              label={t('reservaFormulario.cliente')}
               value={`${usuario?.nombre || ''} (${usuario?.correo || ''})`}
               disabled
               fullWidth
@@ -391,10 +396,10 @@ export default function ReservaFormulario({
             fullWidth
             error={!!errores.id_mascota}
           >
-            <InputLabel>Mascota</InputLabel>
+            <InputLabel>{t('reservaFormulario.mascota')}</InputLabel>
 
             <Select
-              label="Mascota"
+              label={t('reservaFormulario.mascota')}
               value={form.id_mascota}
               onChange={(event) =>
                 actualizar(
@@ -416,7 +421,7 @@ export default function ReservaFormulario({
 
           {servicioInicial ? (
             <TextField
-              label="Servicio"
+              label={t('reservaFormulario.servicio')}
               value={`${servicioInicial.nombre} — ${servicioInicial.duracion_minutos} min`}
               disabled
             />
@@ -425,10 +430,10 @@ export default function ReservaFormulario({
               fullWidth
               error={!!errores.id_servicio}
             >
-              <InputLabel>Servicio</InputLabel>
+              <InputLabel>{t('reservaFormulario.servicio')}</InputLabel>
 
               <Select
-                label="Servicio"
+                label={t('reservaFormulario.servicio')}
                 value={form.id_servicio}
                 onChange={(event) =>
                   actualizar(
@@ -442,7 +447,7 @@ export default function ReservaFormulario({
                     key={servicio.id_servicio}
                     value={servicio.id_servicio}
                   >
-                    {servicio.nombre} — {servicio.duracion_minutos} min
+                    {servicio.nombre} — {servicio.duracion_minutos} {t('reservaFormulario.min')}
                   </MenuItem>
                 ))}
               </Select>
@@ -451,17 +456,17 @@ export default function ReservaFormulario({
 
           {servicio && (
             <Alert severity="info">
-              Duración: {servicio.duracion_minutos} minutos
+              {t('reservaFormulario.duracion')} {servicio.duracion_minutos} {t('reservaFormulario.minutos')}
               {' · '}
-              Precio: {formatoCRC(servicio.precio)}
+              {t('reservaFormulario.precio')} {formatoCRC(servicio.precio)}
             </Alert>
           )}
 
           <LocalizationProvider dateAdapter={AdapterDayjs}>
             <DatePicker
-              label="Fecha de la cita"
+              label={t('reservaFormulario.fechaDeLaCita')}
               disablePast
-              format="DD/MM/YYYY"
+              format={i18n.resolvedLanguage === 'en' ? 'MM/DD/YYYY' : 'DD/MM/YYYY'}
               value={
                 form.fecha
                   ? dayjs(form.fecha)
@@ -494,10 +499,10 @@ export default function ReservaFormulario({
               cargandoHoras
             }
           >
-            <InputLabel>Hora disponible</InputLabel>
+            <InputLabel>{t('reservaFormulario.horaDisponible')}</InputLabel>
 
             <Select
-              label="Hora disponible"
+              label={t('reservaFormulario.horaDisponible')}
               value={form.hora_inicio}
               onChange={(event) =>
                 actualizar(
@@ -525,29 +530,29 @@ export default function ReservaFormulario({
             !cargandoHoras &&
             !horas.length && (
               <Alert severity="warning">
-                No hay horas disponibles para este servicio y fecha.
+                {t('reservaFormulario.noHayHorasDisponiblesParaEsteServicioYFecha')}
               </Alert>
             )}
 
           {horaElegida && (
             <Alert severity="success">
-              Hora final calculada: {horaElegida.hora_fin}
+              {t('reservaFormulario.horaFinalCalculada')} {horaElegida.hora_fin}
             </Alert>
           )}
 
           {campo(
             'motivo_consulta',
-            'Motivo de consulta'
+            t('reservaFormulario.motivoDeConsulta')
           )}
 
           <FormControl
             fullWidth
             error={!!errores.resp_vacunas_al_dia}
           >
-            <InputLabel>¿Vacunas al día?</InputLabel>
+            <InputLabel>{t('reservaFormulario.vacunasAlDia')}</InputLabel>
 
             <Select
-              label="¿Vacunas al día?"
+              label={t('reservaFormulario.vacunasAlDia')}
               value={form.resp_vacunas_al_dia}
               onChange={(event) =>
                 actualizar(
@@ -556,21 +561,21 @@ export default function ReservaFormulario({
                 )
               }
             >
-              <MenuItem value="Sí">Sí</MenuItem>
-              <MenuItem value="No">No</MenuItem>
-              <MenuItem value="No sabe">No sabe</MenuItem>
+              <MenuItem value="Sí">{t('reservaFormulario.si')}</MenuItem>
+              <MenuItem value="No">{t('reservaFormulario.no')}</MenuItem>
+              <MenuItem value="No sabe">{t('reservaFormulario.noSabe')}</MenuItem>
             </Select>
           </FormControl>
 
           {campo(
             'resp_sintomas',
-            '¿Qué síntomas presenta?',
+            t('reservaFormulario.queSintomasPresenta'),
             true
           )}
 
           {campo(
             'resp_dieta_actual',
-            '¿Cuál es su dieta actual?',
+            t('reservaFormulario.cualEsSuDietaActual'),
             true
           )}
 
@@ -584,7 +589,7 @@ export default function ReservaFormulario({
               onClick={alCancelar}
               disabled={guardando}
             >
-              Cancelar
+              {t('reservaFormulario.cancelar')}
             </Button>
 
             <Button
@@ -593,8 +598,8 @@ export default function ReservaFormulario({
               disabled={guardando || !horas.length}
             >
               {guardando
-                ? 'Registrando...'
-                : 'Confirmar reserva'}
+                ? t('reservaFormulario.registrando')
+                : t('reservaFormulario.confirmarReserva')}
             </Button>
           </Stack>
         </Stack>

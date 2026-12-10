@@ -1,3 +1,6 @@
+import { traducirMensajeBackend } from '../../i18n/traducirMensajeBackend';
+import { useTranslation } from 'react-i18next';
+import 'dayjs/locale/en';
 import React, { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import {
@@ -33,45 +36,45 @@ const formularioInicial = {
     biografia: ''
 };
 
-const esquemaValidacion = (modoEdicion) => yup.object().shape({
+const esquemaValidacion = (modoEdicion, t) => yup.object().shape({
     nombre: yup
         .string()
         .trim()
-        .required('El nombre es obligatorio')
-        .max(100, 'Máximo 100 caracteres'),
+        .required(t('doctorMantenimiento.elNombreEsObligatorio'))
+        .max(100, t('doctorMantenimiento.maximo100Caracteres')),
 
     identificacion: yup
         .string()
-        .required('La identificación es obligatoria')
-        .matches(/^[0-9]+$/, 'Use solo números, sin guiones ni espacios')
-        .max(30, 'Máximo 30 caracteres'),
+        .required(t('doctorMantenimiento.laIdentificacionEsObligatoria'))
+        .matches(/^[0-9]+$/, t('doctorMantenimiento.useSoloNumerosSinGuionesNiEspacios'))
+        .max(30, t('doctorMantenimiento.maximo30Caracteres')),
 
     telefono: yup
         .string()
-        .required('El teléfono es obligatorio')
-        .matches(/^[0-9]+$/, 'Use solo números, sin guiones ni espacios')
-        .max(20, 'Máximo 20 caracteres'),
+        .required(t('doctorMantenimiento.elTelefonoEsObligatorio'))
+        .matches(/^[0-9]+$/, t('doctorMantenimiento.useSoloNumerosSinGuionesNiEspacios'))
+        .max(20, t('doctorMantenimiento.maximo20Caracteres')),
 
     correo: yup
         .string()
         .trim()
-        .required('El correo es obligatorio')
+        .required(t('doctorMantenimiento.elCorreoEsObligatorio'))
         .email('Ingrese un correo electrónico válido')
-        .max(150, 'Máximo 150 caracteres'),
+        .max(150, t('doctorMantenimiento.maximo150Caracteres')),
 
     direccion: yup
         .string()
         .trim()
-        .required('La dirección es obligatoria')
-        .max(100, 'Máximo 100 caracteres'),
+        .required(t('doctorMantenimiento.laDireccionEsObligatoria'))
+        .max(100, t('doctorMantenimiento.maximo100Caracteres')),
 
     fecha_nacimiento: yup
         .string()
-        .required('La fecha de nacimiento es obligatoria')
-        .test('fecha-valida', 'Ingrese una fecha válida', (valor) => {
+        .required(t('doctorMantenimiento.laFechaDeNacimientoEsObligatoria'))
+        .test('fecha-valida', t('doctorMantenimiento.ingreseUnaFechaValida'), (valor) => {
             return valor && !isNaN(Date.parse(valor));
         })
-        .test('fecha-no-futura', 'La fecha no puede ser posterior a hoy', (valor) => {
+        .test('fecha-no-futura', t('doctorMantenimiento.laFechaNoPuedeSerPosteriorAHoy'), (valor) => {
             if (!valor) return false;
 
             const hoy = new Date();
@@ -87,27 +90,29 @@ const esquemaValidacion = (modoEdicion) => yup.object().shape({
     especialidad: yup
         .string()
         .trim()
-        .required('La especialidad es obligatoria')
-        .max(100, 'Máximo 100 caracteres'),
+        .required(t('doctorMantenimiento.laEspecialidadEsObligatoria'))
+        .max(100, t('doctorMantenimiento.maximo100Caracteres')),
 
     biografia: yup
         .string()
         .trim()
-        .required('La biografía profesional es obligatoria')
-        .max(5000, 'Máximo 5000 caracteres'),
+        .required(t('doctorMantenimiento.laBiografiaProfesionalEsObligatoria'))
+        .max(5000, t('doctorMantenimiento.maximo5000Caracteres')),
 
     contrasena: modoEdicion
         ? yup.string().test(
             'contrasena-minima',
-            'La contraseña debe tener al menos 8 caracteres',
+            t('doctorMantenimiento.laContrasenaDebeTenerAlMenos8Caracteres'),
             (valor) => !valor || valor.length >= 8
         )
         : yup.string()
-            .required('La contraseña es obligatoria')
-            .min(8, 'La contraseña debe tener al menos 8 caracteres')
+            .required(t('doctorMantenimiento.laContrasenaEsObligatoria'))
+            .min(8, t('doctorMantenimiento.laContrasenaDebeTenerAlMenos8Caracteres'))
 });
 
 export function DoctorMantenimiento() {
+  const { t, i18n } = useTranslation('management');
+
     const { id } = useParams();
     const navigate = useNavigate();
 
@@ -152,7 +157,7 @@ export function DoctorMantenimiento() {
 
             } catch (err) {
                 console.error('Error al cargar veterinario:', err);
-                setError('No se pudieron cargar los datos del veterinario.');
+                setError(t('doctorMantenimiento.noSePudieronCargarLosDatosDelVeterinario'));
             } finally {
                 setCargando(false);
             }
@@ -176,7 +181,7 @@ export function DoctorMantenimiento() {
         setError('');
 
         try {
-            await esquemaValidacion(modoEdicion).validate(doctor, {
+            await esquemaValidacion(modoEdicion, t).validate(doctor, {
                 abortEarly: false
             });
 
@@ -213,7 +218,7 @@ export function DoctorMantenimiento() {
                 const mensaje =
                     err.response?.data?.message ||
                     err.response?.data?.error ||
-                    'No se pudo guardar la información del veterinario.';
+                    t('doctorMantenimiento.noSePudoGuardarLaInformacionDelVeterinario');
 
                 setError(mensaje);
             }
@@ -231,8 +236,8 @@ export function DoctorMantenimiento() {
                 sx={{ mb: 3 }}
             >
                 {modoEdicion
-                    ? 'Modificar veterinario'
-                    : 'Registrar veterinario'}
+                    ? t('doctorMantenimiento.modificarVeterinario')
+                    : t('doctorMantenimiento.registrarVeterinario')}
             </Typography>
 
             <Paper
@@ -243,7 +248,7 @@ export function DoctorMantenimiento() {
                 }}
             >
                 <Alert severity="info" sx={{ mb: 3 }}>
-                    Completa la información personal y profesional del veterinario.
+                    {t('doctorMantenimiento.completaLaInformacionPersonalYProfesionalDelVeterinario')}
                 </Alert>
                 {mensajeExito && (
                     <Alert
@@ -266,7 +271,7 @@ export function DoctorMantenimiento() {
                             <TextField
                                 fullWidth
                                 required
-                                label="Nombre completo"
+                                label={t('doctorMantenimiento.nombreCompleto')}
                                 name="nombre"
                                 value={doctor.nombre}
                                 onChange={manejarCambio}
@@ -280,7 +285,7 @@ export function DoctorMantenimiento() {
                             <TextField
                                 fullWidth
                                 required
-                                label="Identificación"
+                                label={t('doctorMantenimiento.identificacion')}
                                 name="identificacion"
                                 value={doctor.identificacion}
                                 onChange={manejarCambio}
@@ -294,7 +299,7 @@ export function DoctorMantenimiento() {
                             <TextField
                                 fullWidth
                                 required
-                                label="Teléfono"
+                                label={t('doctorMantenimiento.telefono')}
                                 name="telefono"
                                 value={doctor.telefono}
                                 onChange={manejarCambio}
@@ -309,7 +314,7 @@ export function DoctorMantenimiento() {
                                 fullWidth
                                 required
                                 type="email"
-                                label="Correo electrónico"
+                                label={t('doctorMantenimiento.correoElectronico')}
                                 name="correo"
                                 value={doctor.correo}
                                 onChange={manejarCambio}
@@ -322,10 +327,10 @@ export function DoctorMantenimiento() {
                         <Grid size={{ xs: 12, sm: 6 }}>
                             <LocalizationProvider
                                 dateAdapter={AdapterDayjs}
-                                adapterLocale="es"
+                                adapterLocale={i18n.resolvedLanguage === 'en' ? 'en' : 'es'}
                             >
                                 <DatePicker
-                                    label="Fecha de nacimiento"
+                                    label={t('doctorMantenimiento.fechaDeNacimiento')}
                                     value={
                                         doctor.fecha_nacimiento
                                             ? dayjs(doctor.fecha_nacimiento)
@@ -340,7 +345,7 @@ export function DoctorMantenimiento() {
                                         }));
                                     }}
                                     maxDate={dayjs()}
-                                    format="DD/MM/YYYY"
+                                    format={i18n.resolvedLanguage === 'en' ? 'MM/DD/YYYY' : 'DD/MM/YYYY'}
                                     slotProps={{
                                         textField: {
                                             fullWidth: true,
@@ -357,7 +362,7 @@ export function DoctorMantenimiento() {
                             <TextField
                                 fullWidth
                                 required
-                                label="Dirección"
+                                label={t('doctorMantenimiento.direccion')}
                                 name="direccion"
                                 value={doctor.direccion}
                                 onChange={manejarCambio}
@@ -371,7 +376,7 @@ export function DoctorMantenimiento() {
                             <TextField
                                 fullWidth
                                 required
-                                label="Especialidad"
+                                label={t('doctorMantenimiento.especialidad')}
                                 name="especialidad"
                                 value={doctor.especialidad}
                                 onChange={manejarCambio}
@@ -387,15 +392,15 @@ export function DoctorMantenimiento() {
                                 required={!modoEdicion}
                                 type="password"
                                 label={modoEdicion
-                                    ? 'Nueva contraseña'
-                                    : 'Contraseña'}
+                                    ? t('doctorMantenimiento.nuevaContrasena')
+                                    : t('doctorMantenimiento.contrasena')}
                                 name="contrasena"
                                 value={doctor.contrasena}
                                 onChange={manejarCambio}
                                 error={Boolean(errores.contrasena)}
                                 helperText={errores.contrasena || (modoEdicion
-                                    ? 'Déjala vacía si no deseas cambiarla.'
-                                    : 'Debe tener al menos 8 caracteres.')}
+                                    ? t('doctorMantenimiento.dejalaVaciaSiNoDeseasCambiarla')
+                                    : t('doctorMantenimiento.debeTenerAlMenos8Caracteres'))}
                             />
                         </Grid>
 
@@ -405,7 +410,7 @@ export function DoctorMantenimiento() {
                                 required
                                 multiline
                                 rows={4}
-                                label="Biografía profesional"
+                                label={t('doctorMantenimiento.biografiaProfesional')}
                                 name="biografia"
                                 value={doctor.biografia}
                                 onChange={manejarCambio}
@@ -432,7 +437,7 @@ export function DoctorMantenimiento() {
                                         navigate('/veterinarios/mantenimiento')
                                     }
                                 >
-                                    Cancelar
+                                    {t('doctorMantenimiento.cancelar')}
                                 </Button>
 
                                 <Button
@@ -441,7 +446,7 @@ export function DoctorMantenimiento() {
                                     color="success"
                                     startIcon={<SaveIcon />}
                                 >
-                                    {modoEdicion ? 'Actualizar' : 'Registrar'}
+                                    {modoEdicion ? t('doctorMantenimiento.actualizar') : 'Registrar'}
                                 </Button>
                                 {mensajeExito && (
                                     <Button
@@ -449,7 +454,7 @@ export function DoctorMantenimiento() {
                                         color="primary"
                                         onClick={() => navigate('/veterinarios/mantenimiento')}
                                     >
-                                        Volver al listado
+                                        {t('doctorMantenimiento.volverAlListado')}
                                     </Button>
                                 )}
                             </Box>

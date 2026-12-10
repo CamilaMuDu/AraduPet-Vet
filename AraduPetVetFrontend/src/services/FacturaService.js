@@ -36,6 +36,18 @@ class FacturaService {
     });
   }
 
+  registrarPago(idFactura, datos, token) {
+    return axios.put(
+      BASE_URL + '/pagar',
+      { ...datos, id_factura: idFactura },
+      {
+        headers: {
+          Authorization: `Bearer ${token}`
+        }
+      }
+    );
+  }
+
   getVeterinarios(token) {
     return axios.get(BASE_URL + '/veterinarios', {
       headers: {

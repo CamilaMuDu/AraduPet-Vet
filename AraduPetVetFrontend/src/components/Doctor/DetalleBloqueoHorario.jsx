@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import React, { useEffect, useState } from 'react';
 
 import {
@@ -17,17 +18,19 @@ const DIAS_SEMANA = [
     'Viernes', 'Sábado', 'Domingo'
 ];
 
-const formatearFecha = (fecha) => {
+const formatearFecha = (fecha, idioma = 'es') => {
     if (!fecha) return '-';
 
     const partes = fecha.substring(0, 10).split('-');
 
     return partes.length === 3
-        ? `${partes[2]}/${partes[1]}/${partes[0]}`
+        ? (idioma === 'en' ? `${partes[1]}/${partes[2]}/${partes[0]}` : `${partes[2]}/${partes[1]}/${partes[0]}`)
         : fecha;
 };
 
 export function DetalleBloqueoHorario() {
+  const { t, i18n } = useTranslation('management');
+
     const { id } = useParams();
     const navigate = useNavigate();
     const location = useLocation();
@@ -69,7 +72,7 @@ export function DetalleBloqueoHorario() {
                 if (!registro ||
                     !registro.id_excepciones_horario
                 ) {
-                    setError('El bloqueo no fue encontrado.');
+                    setError(t('detalleBloqueoHorario.elBloqueoNoFueEncontrado'));
                     return;
                 }
 
@@ -81,7 +84,7 @@ export function DetalleBloqueoHorario() {
                 setError(
                     err.response?.data?.mensaje ||
                     err.response?.data?.message ||
-                    'No se pudo obtener el detalle del bloqueo.'
+                    t('detalleBloqueoHorario.noSePudoObtenerElDetalleDelBloqueo')
                 );
 
             } finally {
@@ -112,18 +115,18 @@ export function DetalleBloqueoHorario() {
                     onClick={volver}
                     sx={{ mb: 3 }}
                 >
-                    Volver al Mantenimiento
+                    {t('detalleBloqueoHorario.volverAlMantenimiento')}
                 </Button>
 
                 <Alert severity="error">
-                    {error || 'Bloqueo no encontrado.'}
+                    {error || t('detalleBloqueoHorario.bloqueoNoEncontrado')}
                 </Alert>
             </Container>
         );
     }
 
     const diaNombre =
-        DIAS_SEMANA[Number(bloqueo.dia_semana) - 1] || '-';
+        t('common:weekDays.' + (DIAS_SEMANA[Number(bloqueo.dia_semana) - 1] || ''), { defaultValue: DIAS_SEMANA[Number(bloqueo.dia_semana) - 1] || '-' });
 
     const seccion = {
         p: 2,
@@ -141,7 +144,7 @@ export function DetalleBloqueoHorario() {
                 onClick={volver}
                 sx={{ mb: 3 }}
             >
-                Volver al Mantenimiento
+                {t('detalleBloqueoHorario.volverAlMantenimiento')}
             </Button>
 
             <Card
@@ -163,7 +166,7 @@ export function DetalleBloqueoHorario() {
                             mb: 2
                         }}
                     >
-                        Detalle del Bloqueo de Horario
+                        {t('detalleBloqueoHorario.detalleDelBloqueoDeHorario')}
                     </Typography>
 
                     <Divider sx={{ mb: 3 }} />
@@ -191,7 +194,7 @@ export function DetalleBloqueoHorario() {
                                 color="text.secondary"
                                 sx={{ mb: 1 }}
                             >
-                                Veterinario Asignado:
+                                {t('detalleBloqueoHorario.veterinarioAsignado')}
                             </Typography>
 
                             <Typography
@@ -215,14 +218,14 @@ export function DetalleBloqueoHorario() {
                                 color="text.secondary"
                                 sx={{ mb: 1 }}
                             >
-                                Fecha del Bloqueo:
+                                {t('detalleBloqueoHorario.fechaDelBloqueo')}
                             </Typography>
 
                             <Typography
                                 variant="h6"
                                 sx={{ fontWeight: 500, mb: 1 }}
                             >
-                                {formatearFecha(bloqueo.fecha)}
+                                {formatearFecha(bloqueo.fecha, i18n.resolvedLanguage)}
                             </Typography>
 
                             <Chip
@@ -257,7 +260,7 @@ export function DetalleBloqueoHorario() {
                                 color="text.secondary"
                                 sx={{ mb: 1 }}
                             >
-                                Hora de Inicio:
+                                {t('detalleBloqueoHorario.horaDeInicio')}
                             </Typography>
 
                             <Typography
@@ -283,7 +286,7 @@ export function DetalleBloqueoHorario() {
                                 color="text.secondary"
                                 sx={{ mb: 1 }}
                             >
-                                Hora de Finalización:
+                                {t('detalleBloqueoHorario.horaDeFinalizacion')}
                             </Typography>
 
                             <Typography
@@ -311,7 +314,7 @@ export function DetalleBloqueoHorario() {
                             color="text.secondary"
                             sx={{ mb: 1 }}
                         >
-                            Motivo del Bloqueo:
+                            {t('detalleBloqueoHorario.motivoDelBloqueo')}
                         </Typography>
 
                         <Typography
@@ -322,7 +325,7 @@ export function DetalleBloqueoHorario() {
                             }}
                         >
                             {bloqueo.motivo ||
-                                'No se registró un motivo.'}
+                                t('detalleBloqueoHorario.noSeRegistroUnMotivo')}
                         </Typography>
                     </Paper>
 

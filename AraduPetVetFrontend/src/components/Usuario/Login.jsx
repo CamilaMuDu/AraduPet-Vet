@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
@@ -10,10 +9,13 @@ import {
   Alert,
   CircularProgress,
 } from "@mui/material";
+import { useTranslation } from "react-i18next";
 import { loginUsuario } from "../../services/UsuarioService";
 import { useAuth } from "../../context/AuthContext";
+import { traducirMensajeAutenticacion } from "../../i18n/traducirMensajeAutenticacion";
 
 export default function Login() {
+  const { t } = useTranslation('auth');
   const navigate = useNavigate();
   const { login } = useAuth();
 
@@ -75,18 +77,18 @@ export default function Login() {
           textAlign="center"
           sx={{ mb: 3 }}
         >
-          Iniciar sesión
+          {t('login.title')}
         </Typography>
 
         {error && (
           <Alert severity="error" sx={{ mb: 2 }}>
-            {error}
+            {traducirMensajeAutenticacion(error, t, 'feedback.loginError')}
           </Alert>
         )}
 
         <Box component="form" onSubmit={handleSubmit}>
           <TextField
-            label="Correo electrónico"
+            label={t('fields.email')}
             type="email"
             fullWidth
             required
@@ -96,7 +98,7 @@ export default function Login() {
           />
 
           <TextField
-            label="Contraseña"
+            label={t('fields.password')}
             type="password"
             fullWidth
             required
@@ -115,7 +117,7 @@ export default function Login() {
             {cargando ? (
               <CircularProgress size={24} color="inherit" />
             ) : (
-              "Ingresar"
+              t('login.submit')
             )}
           </Button>
           <Button
@@ -124,7 +126,7 @@ export default function Login() {
             sx={{ mt: 2 }}
             onClick={() => navigate("/user/registro")}
           >
-            ¿No tienes una cuenta? Registrarse
+            {t('login.registerPrompt')}
           </Button>
         </Box>
       </Paper>

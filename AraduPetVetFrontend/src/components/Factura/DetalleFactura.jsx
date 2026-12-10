@@ -1,3 +1,6 @@
+import { useTranslation } from 'react-i18next';
+import { traducirMensajeBackend } from '../../i18n/traducirMensajeBackend';
+import i18n from '../../i18n/i18n';
 import { useEffect, useState, useRef } from 'react';
 import {
     useParams,
@@ -21,30 +24,27 @@ import {
     Chip,
     CircularProgress,
     Alert,
-    Divider
+    Divider,
+    GlobalStyles
 } from '@mui/material';
 
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
+import DownloadIcon from '@mui/icons-material/Download';
+import PrintIcon from '@mui/icons-material/Print';
+import PaymentsIcon from '@mui/icons-material/Payments';
+import EventNoteIcon from '@mui/icons-material/EventNote';
+import html2pdf from 'html2pdf.js';
 import FacturaService from '../../services/FacturaService';
 import { useAuth } from '../../context/AuthContext';
-import html2pdf from 'html2pdf.js';
-import DownloadIcon from '@mui/icons-material/Download';
-
-const formatoColones = (valor) => {
-    return new Intl.NumberFormat('es-CR', {
-        style: 'currency',
-        currency: 'CRC',
-        minimumFractionDigits: 2,
-        maximumFractionDigits: 2
-    }).format(Number(valor));
-};
+import { formatoColones } from './FacturaCalculos';
+import { DialogoRegistrarPago } from './DialogoRegistrarPago';
 
 const formatoFecha = (valor) => {
-    if (!valor) return 'No registrada';
+    if (!valor) return i18n.t('billing:integracion.invoiceDetail.no_registrada');
 
     const fecha = new Date(valor.replace(' ', 'T'));
 
-    return new Intl.DateTimeFormat('es-CR', {
+    return new Intl.DateTimeFormat(i18n.resolvedLanguage === 'en' ? 'en-US' : 'es-CR', {
         day: '2-digit',
         month: '2-digit',
         year: 'numeric',
@@ -54,7 +54,22 @@ const formatoFecha = (valor) => {
     }).format(fecha);
 };
 
+const formatoFechaCita = (valor) => {
+    if (!valor) return '';
+    const [anio, mes, dia] = String(valor).substring(0, 10).split('-');
+    return i18n.resolvedLanguage === 'en' ? `${mes}/${dia}/${anio}` : `${dia}/${mes}/${anio}`;
+};
+
+const formatoHora = (valor) => {
+    if (!valor) return '';
+    const [horas, minutos] = String(valor).split(':').map(Number);
+    const periodo = horas < 12 ? 'a. m.' : 'p. m.';
+    const hora12 = horas % 12 === 0 ? 12 : horas % 12;
+    return `${hora12}:${String(minutos).padStart(2, '0')} ${periodo}`;
+};
+
 export function DetalleFactura() {
+    const { t, i18n: reactI18n } = useTranslation('billing');
 
     const { id } = useParams();
     const navigate = useNavigate();
@@ -70,12 +85,16 @@ export function DetalleFactura() {
     const [factura, setFactura] = useState(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState('');
+    const [mensaje, setMensaje] = useState(location.state?.mensaje || '');
+    const [dialogoPago, setDialogoPago] = useState(false);
+    const [recargar, setRecargar] = useState(0);
+    const [generandoPdf, setGenerandoPdf] = useState(false);
 
     useEffect(() => {
 
         if (!token) {
             setFactura(null);
-            setError('Debe iniciar sesión.');
+            setError(t('integracion.invoiceDetail.debe_iniciar_sesion'));
             setLoading(false);
             return;
         }
@@ -84,7 +103,6 @@ export function DetalleFactura() {
 
         setLoading(true);
         setError('');
-        setFactura(null);
 
         FacturaService.getFacturaById(id, token)
 
@@ -98,14 +116,16 @@ export function DetalleFactura() {
 
                 if (!activo) return;
 
+                setFactura(null);
+
                 if (error.response?.status === 404) {
                     setError(
-                        'La factura solicitada no está disponible.'
+                        t('integracion.invoiceDetail.la_factura_solicitada_no_esta_disponible')
                     );
                 } else {
                     setError(
-                        error.response?.data?.result ||
-                        'No se pudo cargar la factura.'
+                        traducirMensajeBackend(error.response?.data?.result, reactI18n.language) ||
+                        t('detalleFactura.noSePudoCargarLaFactura')
                     );
                 }
             })
@@ -120,7 +140,7 @@ export function DetalleFactura() {
             activo = false;
         };
 
-    }, [id, token]);
+    }, [id, token, recargar]);
 
     const colorEstado = (estado) => {
 
@@ -145,7 +165,56 @@ export function DetalleFactura() {
         }
     };
 
-    if (loading) {
+    const descargarPdf = async () => {
+
+        const elemento = facturaRef.current;
+
+        if (!elemento) return;
+
+        const tipo = factura.estado === 'Proforma'
+            ? 'Proforma'
+            : t('integracion.invoiceDetail.factura');
+
+        try {
+            setGenerandoPdf(true);
+
+            await new Promise((resolver) => setTimeout(resolver, 50));
+
+            const margen = 24;
+            const ancho = elemento.offsetWidth + margen * 2;
+            const alto = Math.max(
+                elemento.scrollHeight + margen * 2,
+                Math.round(ancho * 11 / 8.5)
+            );
+
+            await html2pdf()
+                .set({
+                    margin: margen,
+                    filename: `${tipo}_${factura.id_factura}_AraduPet.pdf`,
+                    image: { type: 'jpeg', quality: 0.95 },
+                    html2canvas: { scale: 2, useCORS: true },
+                    jsPDF: {
+                        unit: 'px',
+                        format: [ancho, alto],
+                        orientation: 'portrait',
+                        hotfixes: ['px_scaling']
+                    }
+                })
+                .from(elemento)
+                .save();
+
+        } finally {
+            setGenerandoPdf(false);
+        }
+    };
+
+    const pagoRegistrado = () => {
+        setDialogoPago(false);
+        setMensaje(t('integracion.invoiceDetail.pago_registrado_correctamente'));
+        setRecargar((valor) => valor + 1);
+    };
+
+    if (loading && !factura) {
         return (
             <Box
                 sx={{
@@ -164,7 +233,7 @@ export function DetalleFactura() {
             <Container sx={{ mt: 6 }}>
 
                 <Alert severity="error">
-                    {error || 'Factura no encontrada.'}
+                    {error || t('detalleFactura.facturaNoEncontrada')}
                 </Alert>
 
                 <Button
@@ -172,24 +241,50 @@ export function DetalleFactura() {
                     startIcon={<ArrowBackIcon />}
                     onClick={() => navigate('/facturas')}
                 >
-                    Regresar
+                    {t('integracion.invoiceDetail.regresar')}
                 </Button>
 
             </Container>
         );
     }
 
+    const esProforma = factura.estado === 'Proforma';
+    const estaPagada = factura.estado_pago === 'Pagada';
+    const pagoPendiente = factura.estado === 'Facturado' && !estaPagada;
+    const porcentajeDescuento = Number(factura.porcentaje_descuento) || 0;
+    const tieneDescuento = Number(factura.descuento) > 0;
+
     return (
         <Container maxWidth="lg" sx={{ mt: 5, mb: 6 }}>
 
-            {location.state?.mensaje && (
-                <Alert severity="success" sx={{ mb: 3 }}>
-                    {location.state.mensaje}
+            <GlobalStyles
+                styles={{
+                    '@media print': {
+                        'header, footer, .no-imprimir': {
+                            display: 'none !important'
+                        },
+                        '.comprobante': {
+                            boxShadow: 'none !important'
+                        }
+                    }
+                }}
+            />
+
+            {mensaje && (
+                <Alert
+                    severity="success"
+                    sx={{ mb: 3 }}
+                    className="no-imprimir"
+                    onClose={() => setMensaje('')}
+                >
+                    {mensaje}
                 </Alert>
             )}
 
             <Paper
-                elevation={3}
+                ref={facturaRef}
+                className="comprobante"
+                elevation={generandoPdf ? 0 : 3}
                 sx={{ p: 4, borderRadius: 3 }}
             >
 
@@ -214,9 +309,7 @@ export function DetalleFactura() {
                                 fontWeight: 'bold'
                             }}
                         >
-                            {factura.estado === 'Proforma'
-                                ? 'Proforma'
-                                : 'Factura'}
+                            {esProforma ? t('integracion.invoiceDetail.proforma') : t('integracion.invoiceDetail.factura')}
 
                             {' N.º '}{factura.id_factura}
                         </Typography>
@@ -236,7 +329,7 @@ export function DetalleFactura() {
                     <Box
                         component="img"
                         src="/imagen/logo/logoAradupet.jpeg"
-                        alt="Logo de AraduPet Veterinaria"
+                        alt={t('integracion.invoiceDetail.logo_de_aradupet_veterinaria')}
                         sx={{
                             width: 190,
                             maxHeight: 150,
@@ -260,37 +353,37 @@ export function DetalleFactura() {
                     <Grid size={{ xs: 12, md: 6 }}>
 
                         <Typography sx={{ mb: 1 }}>
-                            <strong>Cliente:</strong>{' '}
+                            <strong>{t('integracion.invoiceDetail.cliente')}</strong>{' '}
                             {factura.cliente}
                         </Typography>
 
                         <Typography sx={{ mb: 1 }}>
-                            <strong>Identificación:</strong>{' '}
+                            <strong>{t('integracion.invoiceDetail.identificacion')}</strong>{' '}
                             {factura.identificacion}
                         </Typography>
 
                         <Typography sx={{ mb: 1 }}>
-                            <strong>Teléfono:</strong>{' '}
+                            <strong>{t('integracion.invoiceDetail.telefono')}</strong>{' '}
                             {factura.telefono}
                         </Typography>
 
                         <Typography sx={{ mb: 1 }}>
-                            <strong>Correo:</strong>{' '}
+                            <strong>{t('integracion.invoiceDetail.correo')}</strong>{' '}
                             {factura.correo}
                         </Typography>
 
                         <Typography sx={{ mb: 1 }}>
-                            <strong>Veterinario:</strong>{' '}
-                            {factura.doctor || 'No asignado'}
+                            <strong>{t('integracion.invoiceDetail.veterinario')}</strong>{' '}
+                            {factura.doctor || t('integracion.invoiceDetail.no_asignado')}
                         </Typography>
 
                         <Typography sx={{ mb: 1 }}>
-                            <strong>Encargado:</strong>{' '}
-                            {factura.encargado || 'No registrado'}
+                            <strong>{t('integracion.invoiceDetail.encargado')}</strong>{' '}
+                            {factura.encargado || t('integracion.invoiceDetail.no_registrado')}
                         </Typography>
 
                         <Typography sx={{ mb: 1 }}>
-                            <strong>Dirección:</strong>{' '}
+                            <strong>{t('integracion.invoiceDetail.direccion')}</strong>{' '}
                             {factura.direccion}
                         </Typography>
 
@@ -299,7 +392,7 @@ export function DetalleFactura() {
                     <Grid size={{ xs: 12, md: 6 }}>
 
                         <Typography sx={{ mb: 1 }}>
-                            <strong>Fecha:</strong>{' '}
+                            <strong>{t('integracion.invoiceDetail.fecha_de_emision')}</strong>{' '}
                             {formatoFecha(factura.fecha)}
                         </Typography>
 
@@ -311,12 +404,12 @@ export function DetalleFactura() {
                             }}
                         >
 
-                            <Typography fontWeight="bold">
-                                Estado:
+                            <Typography sx={{ fontWeight: 'bold' }}>
+                                {t('integracion.invoiceDetail.estado')}
                             </Typography>
 
                             <Chip
-                                label={factura.estado}
+                                label={t(`estados.${factura.estado}`, { defaultValue: factura.estado })}
                                 color={colorEstado(factura.estado)}
                                 size="small"
                             />
@@ -332,13 +425,13 @@ export function DetalleFactura() {
                             }}
                         >
 
-                            <Typography fontWeight="bold">
-                                Estado de pago:
+                            <Typography sx={{ fontWeight: 'bold' }}>
+                                {t('integracion.invoiceDetail.estado_de_pago')}
                             </Typography>
 
                             <Chip
                                 label={
-                                    factura.estado_pago || 'No aplica'
+                                    t(`estados.${factura.estado_pago}`, { defaultValue: factura.estado_pago || t('detalleFactura.noAplica') })
                                 }
                                 color={
                                     colorEstado(factura.estado_pago)
@@ -347,6 +440,49 @@ export function DetalleFactura() {
                             />
 
                         </Box>
+
+                        {factura.id_cita && (
+                            <Paper
+                                variant="outlined"
+                                sx={{
+                                    p: 2,
+                                    mt: 2,
+                                    backgroundColor: '#F5FAFC'
+                                }}
+                            >
+                                <Typography
+                                    sx={{
+                                        fontWeight: 'bold',
+                                        color: '#174A5B',
+                                        display: 'flex',
+                                        alignItems: 'center',
+                                        mb: 1
+                                    }}
+                                >
+                                    <EventNoteIcon sx={{ mr: 1 }} />
+                                    {t('integracion.invoiceDetail.reservacion_n_o')} {factura.id_cita}
+                                </Typography>
+
+                                <Typography variant="body2">
+                                    <strong>{t('integracion.invoiceDetail.fecha_de_atencion')}</strong>{' '}
+                                    {formatoFechaCita(factura.fecha_cita)}
+                                    {' · '}
+                                    {formatoHora(factura.hora_inicio)}
+                                    {' – '}
+                                    {formatoHora(factura.hora_fin)}
+                                </Typography>
+
+                                <Typography variant="body2">
+                                    <strong>{t('integracion.invoiceDetail.mascota')}</strong>{' '}
+                                    {factura.mascota}
+                                </Typography>
+
+                                <Typography variant="body2">
+                                    <strong>{t('integracion.invoiceDetail.servicio_solicitado')}</strong>{' '}
+                                    {factura.servicio_cita}
+                                </Typography>
+                            </Paper>
+                        )}
 
                     </Grid>
 
@@ -363,7 +499,7 @@ export function DetalleFactura() {
                         textAlign: 'left'
                     }}
                 >
-                    Productos y servicios
+                    {t('integracion.invoiceDetail.productos_y_servicios')}
                 </Typography>
 
                 <TableContainer>
@@ -377,31 +513,31 @@ export function DetalleFactura() {
                             <TableRow>
 
                                 <TableCell>
-                                    <strong>Código</strong>
+                                    <strong>{t('integracion.invoiceDetail.codigo')}</strong>
                                 </TableCell>
 
                                 <TableCell>
-                                    <strong>Descripción</strong>
+                                    <strong>{t('integracion.invoiceDetail.descripcion')}</strong>
                                 </TableCell>
 
                                 <TableCell align="center">
-                                    <strong>Cantidad</strong>
+                                    <strong>{t('integracion.invoiceDetail.cantidad')}</strong>
                                 </TableCell>
 
                                 <TableCell align="right">
-                                    <strong>Precio unitario</strong>
+                                    <strong>{t('integracion.invoiceDetail.precio_unitario')}</strong>
                                 </TableCell>
 
                                 <TableCell align="right">
-                                    <strong>Subtotal</strong>
+                                    <strong>{t('integracion.invoiceDetail.subtotal')}</strong>
                                 </TableCell>
 
                                 <TableCell align="right">
-                                    <strong>IVA</strong>
+                                    <strong>{t('integracion.invoiceDetail.iva')}</strong>
                                 </TableCell>
 
                                 <TableCell align="right">
-                                    <strong>Total</strong>
+                                    <strong>{t('integracion.invoiceDetail.total')}</strong>
                                 </TableCell>
 
                             </TableRow>
@@ -430,6 +566,19 @@ export function DetalleFactura() {
 
                                             <TableCell>
                                                 {detalle.nombre}
+
+                                                {detalle.observaciones && (
+                                                    <Typography
+                                                        variant="caption"
+                                                        color="text.secondary"
+                                                        sx={{
+                                                            display: 'block',
+                                                            fontStyle: 'italic'
+                                                        }}
+                                                    >
+                                                        {t('integracion.invoiceDetail.obs')} {detalle.observaciones}
+                                                    </Typography>
+                                                )}
                                             </TableCell>
 
                                             <TableCell align="center">
@@ -452,6 +601,16 @@ export function DetalleFactura() {
                                                 {formatoColones(
                                                     detalle.impuesto
                                                 )}
+
+                                                {detalle.porcentaje_iva != null && (
+                                                    <Typography
+                                                        variant="caption"
+                                                        color="text.secondary"
+                                                        sx={{ display: 'block' }}
+                                                    >
+                                                        {Number(detalle.porcentaje_iva)} %
+                                                    </Typography>
+                                                )}
                                             </TableCell>
 
                                             <TableCell align="right">
@@ -473,7 +632,7 @@ export function DetalleFactura() {
                                         colSpan={7}
                                         align="center"
                                     >
-                                        No hay productos o servicios registrados.
+                                        {t('integracion.invoiceDetail.no_hay_productos_o_servicios_registrados')}
                                     </TableCell>
 
                                 </TableRow>
@@ -486,42 +645,130 @@ export function DetalleFactura() {
 
                 </TableContainer>
 
-                <Box
-                    sx={{
-                        mt: 4,
-                        ml: 'auto',
-                        maxWidth: 350,
-                        textAlign: 'right'
-                    }}
+                {tieneDescuento && (
+                    <Typography
+                        variant="caption"
+                        color="text.secondary"
+                        sx={{ display: 'block', mt: 1, textAlign: 'left' }}
+                    >
+                        {t('dinamico.descuentoIncluido', { percent: porcentajeDescuento })}
+                    </Typography>
+                )}
+
+                <Grid
+                    container
+                    spacing={4}
+                    sx={{ mt: 1, textAlign: 'left' }}
                 >
 
-                    <Typography sx={{ mb: 1 }}>
-                        <strong>Subtotal:</strong>{' '}
-                        {formatoColones(factura.subtotal)}
-                    </Typography>
+                    <Grid size={{ xs: 12, md: 7 }}>
 
-                    <Typography sx={{ mb: 1 }}>
-                        <strong>IVA:</strong>{' '}
-                        {formatoColones(factura.impuesto)}
-                    </Typography>
+                        {!esProforma && (
+                            <>
+                                <Typography
+                                    variant="h6"
+                                    sx={{
+                                        mb: 1,
+                                        color: '#174A5B',
+                                        fontWeight: 'bold'
+                                    }}
+                                >
+                                    {t('integracion.invoiceDetail.pago')}
+                                </Typography>
 
-                    <Divider sx={{ my: 2 }} />
+                                {estaPagada ? (
+                                    <>
+                                        <Typography sx={{ mb: 0.5 }}>
+                                            <strong>{t('integracion.invoiceDetail.metodo_de_pago')}</strong>{' '}
+                                            {t(`metodosPago.${factura.metodo_pago}`, { defaultValue: factura.metodo_pago || t('integracion.invoiceDetail.no_registrado') })}
+                                        </Typography>
 
-                    <Typography
-                        variant="h5"
-                        sx={{
-                            color: 'success.main',
-                            fontWeight: 'bold'
-                        }}
+                                        {factura.metodo_pago === 'Efectivo' && (
+                                            <>
+                                                <Typography sx={{ mb: 0.5 }}>
+                                                    <strong>{t('integracion.invoiceDetail.monto_recibido')}</strong>{' '}
+                                                    {formatoColones(factura.monto_recibido)}
+                                                </Typography>
+
+                                                <Typography sx={{ mb: 0.5 }}>
+                                                    <strong>{t('integracion.invoiceDetail.vuelto')}</strong>{' '}
+                                                    {formatoColones(factura.vuelto)}
+                                                </Typography>
+                                            </>
+                                        )}
+
+                                        {factura.referencia_pago && (
+                                            <Typography sx={{ mb: 0.5 }}>
+                                                <strong>
+                                                    {factura.metodo_pago === 'Tarjeta'
+                                                        ? t('integracion.invoiceDetail.n_o_de_autorizacion')
+                                                        : t('integracion.invoiceDetail.n_o_de_comprobante')}
+                                                </strong>{' '}
+                                                {factura.referencia_pago}
+                                            </Typography>
+                                        )}
+                                    </>
+                                ) : (
+                                    <Alert severity="warning">
+                                        {t('integracion.invoiceDetail.esta_factura_tiene_el_pago_pendiente')}
+                                    </Alert>
+                                )}
+                            </>
+                        )}
+
+                        {factura.observaciones && (
+                            <Typography sx={{ mt: 2 }}>
+                                <strong>{t('integracion.invoiceDetail.observaciones')}</strong>{' '}
+                                {factura.observaciones}
+                            </Typography>
+                        )}
+
+                    </Grid>
+
+                    <Grid
+                        size={{ xs: 12, md: 5 }}
+                        sx={{ textAlign: 'right' }}
                     >
-                        Total: {formatoColones(factura.total)}
-                    </Typography>
 
-                </Box>
+                        <Typography sx={{ mb: 1 }}>
+                            <strong>{t('integracion.invoiceDetail.subtotalConDosPuntos')}</strong>{' '}
+                            {formatoColones(factura.subtotal)}
+                        </Typography>
+
+                        {tieneDescuento && (
+                            <Typography sx={{ mb: 1, color: 'error.main' }}>
+                                <strong>
+                                    {t('dinamico.descuentoPorcentaje', { percent: porcentajeDescuento })}
+                                </strong>{' '}
+                                -{formatoColones(factura.descuento)}
+                            </Typography>
+                        )}
+
+                        <Typography sx={{ mb: 1 }}>
+                            <strong>{t('integracion.invoiceDetail.ivaConDosPuntos')}</strong>{' '}
+                            {formatoColones(factura.impuesto)}
+                        </Typography>
+
+                        <Divider sx={{ my: 2 }} />
+
+                        <Typography
+                            variant="h5"
+                            sx={{
+                                color: 'success.main',
+                                fontWeight: 'bold'
+                            }}
+                        >
+                            {t('integracion.invoiceDetail.totalConDosPuntos')} {formatoColones(factura.total)}
+                        </Typography>
+
+                    </Grid>
+
+                </Grid>
 
             </Paper>
 
             <Box
+                className="no-imprimir"
                 sx={{
                     mt: 4,
                     display: 'flex',
@@ -536,10 +783,27 @@ export function DetalleFactura() {
                     startIcon={<ArrowBackIcon />}
                     onClick={() => navigate('/facturas')}
                 >
-                    Regresar a facturas
+                    {t('integracion.invoiceDetail.regresar_a_facturas')}
                 </Button>
 
-                {puedeFacturar && factura.estado === 'Proforma' && (
+                <Button
+                    variant="outlined"
+                    startIcon={<DownloadIcon />}
+                    onClick={descargarPdf}
+                    disabled={generandoPdf}
+                >
+                    {generandoPdf ? t('integracion.invoiceDetail.generando_pdf') : t('integracion.invoiceDetail.descargar_pdf')}
+                </Button>
+
+                <Button
+                    variant="outlined"
+                    startIcon={<PrintIcon />}
+                    onClick={() => window.print()}
+                >
+                    {t('integracion.invoiceDetail.imprimir')}
+                </Button>
+
+                {puedeFacturar && esProforma && (
 
                     <Button
                         variant="contained"
@@ -550,12 +814,33 @@ export function DetalleFactura() {
                             )
                         }
                     >
-                        Registrar factura
+                        {t('integracion.invoiceDetail.registrar_factura')}
+                    </Button>
+
+                )}
+
+                {puedeFacturar && pagoPendiente && (
+
+                    <Button
+                        variant="contained"
+                        color="success"
+                        startIcon={<PaymentsIcon />}
+                        onClick={() => setDialogoPago(true)}
+                    >
+                        {t('integracion.invoiceDetail.registrar_pago')}
                     </Button>
 
                 )}
 
             </Box>
+
+            <DialogoRegistrarPago
+                abierto={dialogoPago}
+                factura={factura}
+                token={token}
+                onCerrar={() => setDialogoPago(false)}
+                onPagoRegistrado={pagoRegistrado}
+            />
 
         </Container>
     );

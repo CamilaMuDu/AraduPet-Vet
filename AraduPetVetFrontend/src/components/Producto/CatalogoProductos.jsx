@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 
 import React, { useEffect, useState } from 'react';
 import { Alert, CircularProgress, Container, Typography, Box } from '@mui/material';
@@ -5,6 +6,7 @@ import ProductoService from '../../services/ProductoService';
 import { ListCardProductos } from './ListCardProductos.jsx';
 
 export function CatalogoProductos() {
+    const { t } = useTranslation('catalog');
     const [data, setData] = useState([]);
     const [error, setError] = useState('');
     const [loaded, setLoaded] = useState(false);
@@ -17,7 +19,7 @@ export function CatalogoProductos() {
             })
             .catch((error) => {
                 console.error(error);
-                setError('No se pudieron cargar los productos.');
+                setError('products.errors.load');
                 setLoaded(true);
             });
     }, []);
@@ -31,19 +33,19 @@ export function CatalogoProductos() {
     }
 
     if (error) {
-        return <Alert severity="error">{error}</Alert>;
+        return <Alert severity="error">{t(error, { defaultValue: error })}</Alert>;
     }
 
     return (
         <Container sx={{ py: 4 }}>
             <Typography variant="h4" component="h1" gutterBottom color="primary" align='left'>
-                Catálogo de productos
+                {t('products.catalog.title')}
             </Typography>
 
             {Array.isArray(data) && data.length > 0 ? (
                 <ListCardProductos data={data} />
             ) : (
-                <Typography>No hay productos disponibles.</Typography>
+                <Typography>{t('products.catalog.noProducts')}</Typography>
             )}
         </Container>
     );

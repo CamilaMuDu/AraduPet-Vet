@@ -1,7 +1,11 @@
+
 import { Box, Typography, Button, Paper, Stack } from '@mui/material';
 import { Link as RouterLink } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 
 function Home() {
+  const { t } = useTranslation('common');
+
   return (
     <Box
       sx={{
@@ -27,20 +31,20 @@ function Home() {
           backgroundRepeat: 'no-repeat',
           backgroundPosition: 'center',
           backgroundSize: 'contain',
-          opacity: 0.15, 
+          opacity: 0.15,
         }}
       />
 
       <Box sx={{ position: 'relative', zIndex: 1, width: '100%' }}>
         {/* Título principal */}
-        <Typography 
-          variant="h3" 
-          component="h1" 
-          align="center" 
+        <Typography
+          variant="h3"
+          component="h1"
+          align="center"
           gutterBottom
           color="primary"
         >
-          Bienvenido a AraduPetVet
+          {t('home.welcome')}
         </Typography>
 
         {/* Descripción */}
@@ -50,7 +54,7 @@ function Home() {
           color="text.secondary"
           sx={{ mb: 4 }}
         >
-          Sistema de gestión de citas y trámites veterinarios.
+          {t('home.description')}
         </Typography>
       </Box>
     </Box>

@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import React, { useEffect, useState } from 'react';
 import {
     Table,
@@ -23,6 +24,7 @@ import ServicioService from '../../services/ServiciosService';
 import { FormServicio } from './FormServicio';
 
 export const ListServicios = () => {
+    const { t } = useTranslation('catalog');
     // 1. Estados para los datos, la carga y los errores
     const [servicios, setServicios] = useState([]);
     const [loading, setLoading] = useState(true);
@@ -59,7 +61,7 @@ export const ListServicios = () => {
             setError(null);
         } catch (err) {
             console.error("Error al cargar servicios:", err);
-            setError("No se pudieron cargar los servicios de la veterinaria.");
+            setError('services.errors.load');
         } finally {
             setLoading(false);
         }
@@ -92,8 +94,8 @@ export const ListServicios = () => {
         setMensaje({
             open: true,
             texto: esEdicion
-                ? 'Servicio actualizado correctamente.'
-                : 'Servicio creado correctamente.',
+                ? 'services.messages.updated'
+                : 'services.messages.created',
             severity: 'success'
         });
 
@@ -103,13 +105,13 @@ export const ListServicios = () => {
     };
 
     const handleDelete = async (id) => {
-        if (window.confirm("¿Está seguro de que desea desactivar este servicio?")) {
+        if (window.confirm(t('services.confirm.deactivate'))) {
             try {
                 await ServicioService.deleteServicio(id);
 
                 setMensaje({
                     open: true,
-                    texto: 'Servicio desactivado correctamente.',
+                    texto: 'services.messages.deactivated',
                     severity: 'success'
                 });
 
@@ -120,7 +122,7 @@ export const ListServicios = () => {
 
                 setMensaje({
                     open: true,
-                    texto: 'Ocurrió un error al intentar desactivar el servicio.',
+                    texto: 'services.errors.deactivate',
                     severity: 'error'
                 });
             }
@@ -143,7 +145,7 @@ export const ListServicios = () => {
                 variant="filled"
                 sx={{ width: '100%' }}
             >
-                {mensaje.texto}
+                {t(mensaje.texto, { defaultValue: mensaje.texto })}
             </Alert>
         </Snackbar>
     );
@@ -179,7 +181,7 @@ export const ListServicios = () => {
                 mb: 3
             }}>
                 <Typography variant="h4" component="h1" color="primary">
-                    Mantenimiento de Servicios
+                    {t('services.maintenance.title')}
                 </Typography>
                 <Button
                     variant="contained"
@@ -187,21 +189,21 @@ export const ListServicios = () => {
                     startIcon={<AddIcon />}
                     onClick={handleCreate}
                 >
-                    Nuevo Servicio
+                    {t('services.actions.new')}
                 </Button>
             </Box>
-            {error && <Alert severity="error" sx={{ mb: 2 }}>{error}</Alert>}
+            {error && <Alert severity="error" sx={{ mb: 2 }}>{t(error, { defaultValue: error })}</Alert>}
             <TableContainer component={Paper} elevation={3}>
-                <Table sx={{ minWidth: 650 }} aria-label="tabla de servicios">
+                <Table sx={{ minWidth: 650 }} aria-label={t('services.maintenance.tableLabel')}>
                     <TableHead sx={{ backgroundColor: '#f5f5f5' }}>
                         <TableRow>
-                            <TableCell><strong>Nombre</strong></TableCell>
-                            <TableCell><strong>Descripción</strong></TableCell>
-                            <TableCell align="right"><strong>Precio</strong></TableCell>
-                            <TableCell align="center"><strong>Duración (min)</strong></TableCell>
-                            <TableCell align="center"><strong>Requiere Ayuno</strong></TableCell>
-                            <TableCell align="center"><strong>Cita Previa</strong></TableCell>
-                            <TableCell align="center"><strong>Acciones</strong></TableCell>
+                            <TableCell><strong>{t('services.fields.name')}</strong></TableCell>
+                            <TableCell><strong>{t('services.fields.description')}</strong></TableCell>
+                            <TableCell align="right"><strong>{t('services.fields.price')}</strong></TableCell>
+                            <TableCell align="center"><strong>{t('services.fields.durationMin')}</strong></TableCell>
+                            <TableCell align="center"><strong>{t('services.fields.fasting')}</strong></TableCell>
+                            <TableCell align="center"><strong>{t('services.fields.priorAppointment')}</strong></TableCell>
+                            <TableCell align="center"><strong>{t('services.fields.actions')}</strong></TableCell>
                         </TableRow>
                     </TableHead>
                     <TableBody>
@@ -213,17 +215,17 @@ export const ListServicios = () => {
                                     <TableCell align="right">
                                         ₡{parseFloat(servicio.precio).toLocaleString('es-CR', { minimumFractionDigits: 2 })}
                                     </TableCell>
-                                    <TableCell align="center">{servicio.duracion_minutos} min</TableCell>
+                                    <TableCell align="center">{t('services.detail.minutesShort', { count: Number(servicio.duracion_minutos) })}</TableCell>
                                     <TableCell align="center">
                                         <Chip
-                                            label={servicio.requiere_ayuno == 1 ? "Sí" : "No"}
+                                            label={t(servicio.requiere_ayuno == 1 ? 'common:general.yes' : 'common:general.no')}
                                             color={servicio.requiere_ayuno == 1 ? "warning" : "default"}
                                             size="small"
                                         />
                                     </TableCell>
                                     <TableCell align="center">
                                         <Chip
-                                            label={servicio.requiere_cita_previa == 1 ? "Sí" : "No"}
+                                            label={t(servicio.requiere_cita_previa == 1 ? 'common:general.yes' : 'common:general.no')}
                                             color={servicio.requiere_cita_previa == 1 ? "info" : "default"}
                                             size="small"
                                         />
@@ -232,14 +234,14 @@ export const ListServicios = () => {
                                         <IconButton
                                             color="primary"
                                             onClick={() => handleEdit(servicio)}
-                                            title="Editar"
+                                            title={t('common:general.edit')}
                                         >
                                             <EditIcon />
                                         </IconButton>
                                         <IconButton
                                             color="error"
                                             onClick={() => handleDelete(servicio.id_servicio)}
-                                            title="Desactivar"
+                                            title={t('services.actions.deactivate')}
                                         >
                                             <DeleteIcon />
                                         </IconButton>
@@ -249,7 +251,7 @@ export const ListServicios = () => {
                         ) : (
                             <TableRow>
                                 <TableCell colSpan={7} align="center">
-                                    No hay servicios disponibles registrados.
+                                    {t('services.maintenance.empty')}
                                 </TableCell>
                             </TableRow>
                         )}

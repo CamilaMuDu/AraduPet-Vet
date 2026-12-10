@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import React from 'react';
 import {
     Card,
@@ -14,6 +15,7 @@ import MedicalServicesIcon from '@mui/icons-material/MedicalServices';
 import { useNavigate } from 'react-router-dom';
 
 export const ListCardServicios = ({ servicio }) => {
+    const { t } = useTranslation('catalog');
     const navigate = useNavigate();
     const { addItem } = useCart();
 
@@ -148,7 +150,7 @@ export const ListCardServicios = ({ servicio }) => {
                             textAlign: 'right'
                         }}
                     >
-                        Precio: ₡{parseFloat(servicio.precio).toLocaleString(
+                        {t('services.fields.price')}: ₡{parseFloat(servicio.precio).toLocaleString(
                             'es-CR',
                             { minimumFractionDigits: 0 }
                         )}
@@ -171,14 +173,14 @@ export const ListCardServicios = ({ servicio }) => {
                     startIcon={<AddShoppingCartIcon />}
                     onClick={() => addItem(servicio)}
                 >
-                    Agregar al carrito
+                    {t('services.actions.addCart')}
                 </Button>
                 <IconButton
                     size="small"
                     onClick={() =>
                         navigate(`/servicios/${servicio.id_servicio}`)
                     }
-                    title="Ver detalle del servicio"
+                    title={t('services.actions.viewDetail')}
                 >
                     <InfoIcon
                         sx={{

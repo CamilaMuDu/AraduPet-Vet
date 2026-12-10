@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import React, { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import * as yup from 'yup';
@@ -30,6 +31,7 @@ const formularioInicial = {
 };
 
 export function ProductoMantenimiento() {
+    const { t } = useTranslation('catalog');
     const { id } = useParams();
     const navigate = useNavigate();
     const [producto, setProducto] = useState(formularioInicial);
@@ -40,45 +42,45 @@ export function ProductoMantenimiento() {
         nombre: yup
             .string()
             .trim()
-            .required('El nombre del producto es obligatorio')
-            .max(100, 'Máximo 100 caracteres'),
+            .required(t('products.validation.nameRequired'))
+            .max(100, t('products.validation.max100')),
 
         descripcion: yup
             .string()
             .trim()
-            .required('La descripción es obligatoria'),
+            .required(t('products.validation.descriptionRequired')),
 
         id_categoria: yup
             .number()
-            .typeError('Seleccione una categoría')
-            .required('La categoría es obligatoria'),
+            .typeError(t('products.validation.categorySelect'))
+            .required(t('products.validation.categoryRequired')),
 
         precio: yup
             .number()
-            .typeError('Ingrese un precio')
-            .required('El precio es obligatorio')
-            .min(0, 'El precio no puede ser negativo'),
+            .typeError(t('products.validation.priceEnter'))
+            .required(t('products.validation.priceRequired'))
+            .min(0, t('products.validation.priceNonnegative')),
 
         stock: yup
             .number()
             .transform((valor, valorOriginal) =>
                 valorOriginal === '' ? undefined : valor
             )
-            .typeError('Ingrese un stock válido')
-            .required('El stock es obligatorio')
-            .integer('El stock debe ser un número entero'),
+            .typeError(t('products.validation.stockEnter'))
+            .required(t('products.validation.stockRequired'))
+            .integer(t('products.validation.stockInteger')),
 
         marca: yup
             .string()
             .trim()
-            .required('La marca es obligatoria')
-            .max(50, 'Máximo 50 caracteres'),
+            .required(t('products.validation.brandRequired'))
+            .max(50, t('products.validation.max50')),
 
         presentacion: yup
             .string()
             .trim()
-            .required('La presentación es obligatoria')
-            .max(50, 'Máximo 50 caracteres')
+            .required(t('products.validation.presentationRequired'))
+            .max(50, t('products.validation.max50'))
     });
     const [imagenArchivo, setImagenArchivo] = useState(null);
     const [vistaPrevia, setVistaPrevia] = useState('');
@@ -144,7 +146,7 @@ export function ProductoMantenimiento() {
                 }
             } catch (error) {
                 console.error(error);
-                setError('No se pudieron cargar los datos del producto.');
+                setError('products.errors.loadOne');
             } finally {
                 setCargando(false);
             }
@@ -202,14 +204,14 @@ export function ProductoMantenimiento() {
 
             if (respuesta.data?.status === 'error' || respuesta.data?.success === false) {
                 throw new Error(
-                    respuesta.data?.message || 'No se pudo guardar el producto.'
+                    respuesta.data?.message || 'products.errors.save'
                 );
             }
 
             setMensaje(
                 modoEdicion
-                    ? 'Producto actualizado correctamente.'
-                    : 'Producto registrado correctamente.'
+                    ? 'products.messages.updated'
+                    : 'products.messages.created'
             );
 
             setImagenArchivo(null);
@@ -232,7 +234,7 @@ export function ProductoMantenimiento() {
                     err.response?.data?.message ||
                     err.response?.data?.error ||
                     err.message ||
-                    'No se pudo guardar el producto.'
+                    'products.errors.save'
                 );
             }
         } finally {
@@ -257,7 +259,7 @@ export function ProductoMantenimiento() {
                 color="primary"
                 sx={{ mb: 3 }}
             >
-                {modoEdicion ? 'Modificar producto' : 'Registrar producto'}
+                {modoEdicion ? t('products.actions.modify') : t('products.actions.register')}
             </Typography>
 
             <Paper
@@ -269,13 +271,13 @@ export function ProductoMantenimiento() {
             >
                 {error && (
                     <Alert severity="error" sx={{ mb: 2 }}>
-                        {error}
+                        {t(error, { defaultValue: error })}
                     </Alert>
                 )}
 
                 {mensaje && (
                     <Alert severity="success" sx={{ mb: 2 }}>
-                        {mensaje}
+                        {t(mensaje, { defaultValue: mensaje })}
                     </Alert>
                 )}
 
@@ -285,7 +287,7 @@ export function ProductoMantenimiento() {
                         <Grid size={{ xs: 12 }}>
                             <TextField
                                 fullWidth
-                                label="Nombre del producto"
+                                label={t('products.fields.productName')}
                                 name="nombre"
                                 value={producto.nombre}
                                 onChange={manejarCambio}
@@ -300,7 +302,7 @@ export function ProductoMantenimiento() {
                                 fullWidth
                                 multiline
                                 rows={3}
-                                label="Descripción"
+                                label={t('products.fields.description')}
                                 name="descripcion"
                                 value={producto.descripcion}
                                 onChange={manejarCambio}
@@ -313,7 +315,7 @@ export function ProductoMantenimiento() {
                             <TextField
                                 select
                                 fullWidth
-                                label="Categoría"
+                                label={t('products.fields.category')}
                                 name="id_categoria"
                                 value={producto.id_categoria}
                                 onChange={manejarCambio}
@@ -335,7 +337,7 @@ export function ProductoMantenimiento() {
                             <TextField
                                 fullWidth
                                 type="number"
-                                label="Precio (₡)"
+                                label={t('products.fields.priceColones')}
                                 name="precio"
                                 value={producto.precio}
                                 onChange={manejarCambio}
@@ -348,7 +350,7 @@ export function ProductoMantenimiento() {
                         <Grid size={{ xs: 12, sm: 6 }}>
                             <TextField
                                 fullWidth
-                                label="Marca"
+                                label={t('products.fields.brand')}
                                 name="marca"
                                 value={producto.marca}
                                 onChange={manejarCambio}
@@ -361,7 +363,7 @@ export function ProductoMantenimiento() {
                         <Grid size={{ xs: 12, sm: 6 }}>
                             <TextField
                                 fullWidth
-                                label="Presentación"
+                                label={t('products.fields.presentation')}
                                 name="presentacion"
                                 value={producto.presentacion}
                                 onChange={manejarCambio}
@@ -375,7 +377,7 @@ export function ProductoMantenimiento() {
                             <TextField
                                 fullWidth
                                 type="number"
-                                label="Stock"
+                                label={t('products.fields.stock')}
                                 name="stock"
                                 value={producto.stock}
                                 onChange={manejarCambio}
@@ -396,7 +398,7 @@ export function ProductoMantenimiento() {
                                     variant="outlined"
                                     component="label"
                                 >
-                                    Seleccionar imagen
+                                    {t('products.form.selectImage')}
                                     <input
                                         type="file"
                                         accept="image/jpeg,image/png,image/webp"
@@ -412,7 +414,7 @@ export function ProductoMantenimiento() {
 
                                 {imagenArchivo && (
                                     <Typography variant="body2" sx={{ mt: 1 }}>
-                                        Archivo seleccionado: {imagenArchivo.name}
+                                        {t('products.form.selectedFile', { file: imagenArchivo.name })}
                                     </Typography>
                                 )}
                             </Grid>
@@ -422,13 +424,13 @@ export function ProductoMantenimiento() {
                             <Grid size={{ xs: 12 }}>
                                 <Box sx={{ textAlign: 'center', mt: 2 }}>
                                     <Typography variant="subtitle2" sx={{ mb: 2 }}>
-                                        Vista previa de la imagen
+                                        {t('products.form.imagePreview')}
                                     </Typography>
 
                                     <Box
                                         component="img"
                                         src={vistaPrevia}
-                                        alt="Vista previa del producto"
+                                        alt={t('products.form.previewAlt')}
                                         sx={{
                                             width: 180,
                                             height: 180,
@@ -455,7 +457,7 @@ export function ProductoMantenimiento() {
                                     startIcon={<ArrowBackIcon />}
                                     onClick={() => navigate('/productos/mantenimiento')}
                                 >
-                                    Cancelar
+                                    {t('common:general.cancel')}
                                 </Button>
 
                                 <Button
@@ -466,10 +468,10 @@ export function ProductoMantenimiento() {
                                     disabled={guardando}
                                 >
                                     {guardando
-                                        ? 'Guardando...'
+                                        ? t('products.form.saving')
                                         : modoEdicion
-                                            ? 'Actualizar'
-                                            : 'Registrar'}
+                                            ? t('products.actions.update')
+                                            : t('products.actions.registerShort')}
                                 </Button>
                             </Box>
                         </Grid>

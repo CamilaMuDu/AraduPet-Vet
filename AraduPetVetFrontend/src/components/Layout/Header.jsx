@@ -19,8 +19,11 @@ import PetsIcon from "@mui/icons-material/Pets";
 import ArrowDropDownIcon from "@mui/icons-material/ArrowDropDown";
 import { useAuth } from "../../context/AuthContext";
 import { useCart } from "../../hooks/useCart";
+import { useTranslation } from "react-i18next";
+import LanguageSelector from "./LanguageSelector";
 
 export default function Header() {
+  const { t } = useTranslation("common");
 
   const navigate = useNavigate();
 
@@ -87,23 +90,21 @@ export default function Header() {
   };
 
   const navItems = [
-    { name: "Productos", link: "/productos" },
-    { name: "Servicios", link: "/servicios/" },
-    { name: "Citas", link: "/citas" },
-    { name: "Factura", link: "/facturas" },
-    ...(puedeGestionar
-      ? [{ name: "Dashboard", link: "/dashboard" }]
-      : [])
+    { name: t("navigation.products"), link: "/productos" },
+    { name: t("navigation.services"), link: "/servicios/" },
+    { name: t("navigation.appointments"), link: "/citas" },
+    { name: t("navigation.billing"), link: "/facturas" },
+    ...(puedeGestionar ? [{ name: t("navigation.dashboard"), link: "/dashboard" }] : []),
   ];
 
   const mantenimientoItems = [
-    { name: "Productos", link: "/productos/mantenimiento" },
-    { name: "Servicios", link: "/servicios/mantenimiento" },
-    { name: "Veterinarios", link: "/veterinarios/mantenimiento" },
-    { name: "Horarios", link: "/horarios/mantenimiento" },
+    { name: t("navigation.products"), link: "/productos/mantenimiento" },
+    { name: t("navigation.services"), link: "/servicios/mantenimiento" },
+    { name: t("navigation.veterinarians"), link: "/veterinarios/mantenimiento" },
+    { name: t("navigation.schedules"), link: "/horarios/mantenimiento" },
 
     ...(esAdministrador
-      ? [{ name: "Usuarios", link: "/usuarios/mantenimiento" }]
+      ? [{ name: t("navigation.users"), link: "/usuarios/mantenimiento" }]
       : [])
   ];
 
@@ -118,7 +119,9 @@ export default function Header() {
           to={item.link}
           color="primary"
         >
-          <Typography sx={{ textAlign: "center" }}>{item.name}</Typography>
+          <Typography sx={{ textAlign: "center" }}>
+            {item.name}
+          </Typography>
         </Button>
       ))}
 
@@ -130,7 +133,7 @@ export default function Header() {
             endIcon={<ArrowDropDownIcon />}
           >
             <Typography sx={{ textAlign: "center" }}>
-              Mantenimientos
+              {t("navigation.maintenance")}
             </Typography>
           </Button>
 
@@ -179,7 +182,7 @@ export default function Header() {
       <IconButton
         size="large"
         edge="end"
-        aria-label="Usuario conectado"
+        aria-label={t("account.connectedUser")}
         aria-controls={userMenuId}
         aria-haspopup="true"
         onClick={handleUserMenuOpen}
@@ -214,13 +217,13 @@ export default function Header() {
           </Typography>
 
           <Typography variant="body2" color="primary">
-            Rol: {usuario?.rol}
+            {t("account.role")}: {t(`roles.${usuario?.rol}`, { defaultValue: usuario?.rol || "" })}
           </Typography>
         </Box>
 
         <MenuItem onClick={handleLogout}>
           <Typography color="error">
-            Cerrar sesión
+            {t("account.logOut")}
           </Typography>
         </MenuItem>
       </Menu>
@@ -252,7 +255,7 @@ export default function Header() {
             <ShoppingCartIcon />
           </Badge>
         </IconButton>
-        <p>Compras</p>
+        <p>{t("header.cart")}</p>
       </MenuItem>
       <MenuItem>
         <IconButton size="large" color="inherit">
@@ -260,7 +263,7 @@ export default function Header() {
             <NotificationsIcon />
           </Badge>
         </IconButton>
-        <p>Notificaciones</p>
+        <p>{t("header.notifications")}</p>
       </MenuItem>
     </Menu>
   );
@@ -302,13 +305,13 @@ export default function Header() {
             {menuPrincipalMobile}
           </Menu>
 
-          <Tooltip title="AraduPet-Vet Inicio">
+          <Tooltip title={`AraduPet-Vet ${t("navigation.home")}`}>
             <IconButton
               size="large"
               edge="end"
               component="a"
               href="/"
-              aria-label="AraduPet-Vet Inicio"
+              aria-label={`AraduPet-Vet ${t("navigation.home")}`}
               color="primary"
             >
               <PetsIcon />
@@ -318,7 +321,7 @@ export default function Header() {
           {menuPrincipal}
           <Box sx={{ flexGrow: 1 }} />
           <Box sx={{ display: { xs: "none", md: "flex" } }}>
-            <IconButton size="large" color="inherit" aria-label="Ir al carrito" onClick={() => navigate('/carrito')}>
+            <IconButton size="large" color="inherit" aria-label={t("header.goToCart")} onClick={() => navigate('/carrito')}>
               <Badge badgeContent={getCountItems(cart)} color="primary">
                 <ShoppingCartIcon />
               </Badge>
@@ -329,11 +332,12 @@ export default function Header() {
               </Badge>
             </IconButton>
           </Box>
+          <LanguageSelector />
           <div>{userMenu}</div>
           <Box sx={{ display: { xs: "flex", md: "none" } }}>
             <IconButton
               size="large"
-              aria-label="show more"
+              aria-label={t("header.showMore")}
               aria-controls={menuOpcionesId}
               aria-haspopup="true"
               onClick={handleOpcionesMenuOpen}

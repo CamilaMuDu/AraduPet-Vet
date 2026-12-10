@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import React, { useEffect, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import {
@@ -11,6 +12,7 @@ import { useCart } from '../../hooks/useCart';
 import AddShoppingCartIcon from '@mui/icons-material/AddShoppingCart';
 
 export const DetalleServicio = () => {
+    const { t } = useTranslation('catalog');
     const { id } = useParams();
     const navigate = useNavigate();
     const { addItem } = useCart();
@@ -28,7 +30,7 @@ export const DetalleServicio = () => {
                 setError(null);
             } catch (err) {
                 console.error("Error al cargar detalle del servicio:", err);
-                setError("No se pudo obtener la información del servicio.");
+                setError('services.errors.loadOne');
             } finally {
                 setLoading(false);
             }
@@ -49,10 +51,10 @@ export const DetalleServicio = () => {
         return (
             <Container maxWidth="md" sx={{ py: 4 }}>
                 <Alert severity="error" sx={{ mb: 2 }}>
-                    {error || "Servicio no encontrado."}
+                    {t(error || 'services.errors.notFound', { defaultValue: error })}
                 </Alert>
                 <Button startIcon={<ArrowBackIcon />} onClick={() => navigate('/servicios')}>
-                    Volver al Catálogo
+                    {t('services.actions.backCatalog')}
                 </Button>
             </Container>
         );
@@ -65,7 +67,7 @@ export const DetalleServicio = () => {
                 onClick={() => navigate('/servicios')}
                 sx={{ mb: 3 }}
             >
-                Volver al Catálogo
+                {t('services.actions.backCatalog')}
             </Button>
 
             <Card elevation={3} sx={{ borderRadius: 2, overflow: 'hidden' }}>
@@ -127,13 +129,13 @@ export const DetalleServicio = () => {
                             onClick={() => addItem(servicio)}
                             sx={{ alignSelf: 'flex-start', mb: 2 }}
                         >
-                            Agregar al carrito
+                            {t('services.actions.addCart')}
                         </Button>
 
                         <Divider sx={{ my: 1.5 }} />
 
                         <Typography variant="subtitle2" color="text.secondary" sx={{ fontWeight: 'bold', mt: 1 }}>
-                            Descripción del servicio:
+                            {t('services.detail.description')}
                         </Typography>
                         <Typography variant="body1" color="text.primary" sx={{ mb: 2 }}>
                             {servicio.descripcion}
@@ -141,15 +143,15 @@ export const DetalleServicio = () => {
 
                         <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
                             <Typography variant="body2" color="text.secondary">
-                                <strong>Duración estimada:</strong> {servicio.duracion_minutos} minutos
+                                <strong>{t('services.detail.duration')}:</strong> {t('services.detail.minutes', { count: Number(servicio.duracion_minutos) })}
                             </Typography>
 
                             <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
                                 <Typography variant="body2" color="text.secondary">
-                                    <strong>Requiere ayuno previo:</strong>
+                                    <strong>{t('services.detail.requiresFasting')}:</strong>
                                 </Typography>
                                 <Chip
-                                    label={servicio.requiere_ayuno == 1 ? "Sí" : "No"}
+                                    label={t(servicio.requiere_ayuno == 1 ? 'common:general.yes' : 'common:general.no')}
                                     color={servicio.requiere_ayuno == 1 ? "warning" : "default"}
                                     size="small"
                                 />
@@ -157,10 +159,10 @@ export const DetalleServicio = () => {
 
                             <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
                                 <Typography variant="body2" color="text.secondary">
-                                    <strong>Requiere cita previa:</strong>
+                                    <strong>{t('services.detail.requiresAppointment')}:</strong>
                                 </Typography>
                                 <Chip
-                                    label={servicio.requiere_cita_previa == 1 ? "Sí" : "No"}
+                                    label={t(servicio.requiere_cita_previa == 1 ? 'common:general.yes' : 'common:general.no')}
                                     color={servicio.requiere_cita_previa == 1 ? "info" : "default"}
                                     size="small"
                                 />

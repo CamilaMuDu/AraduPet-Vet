@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import React from 'react';
 import Card from '@mui/material/Card';
 import CardHeader from '@mui/material/CardHeader';
@@ -25,6 +26,7 @@ const obtenerRutaImagen = (imagenUrl) => {
 };
 
 export function ListCardProductos({ data }) {
+    const { t } = useTranslation('catalog');
     return (
         <Grid container spacing={3} sx={{ py: 2 }}>
             {data.map((item) => (
@@ -89,7 +91,7 @@ export function ListCardProductos({ data }) {
                                     width: '100%',
                                 }}
                             >
-                                {item.marca || 'No especificada'}
+                                {item.marca || t('products.catalog.notSpecified')}
                             </Typography>
 
 
@@ -103,7 +105,7 @@ export function ListCardProductos({ data }) {
                                     pt: 2,
                                 }}
                             >
-                                Precio: {new Intl.NumberFormat('es-CR', {
+                                {t('products.fields.price')}: {new Intl.NumberFormat('es-CR', {
                                     style: 'currency',
                                     currency: 'CRC',
                                     maximumFractionDigits: 0
@@ -119,7 +121,7 @@ export function ListCardProductos({ data }) {
                             <IconButton
                                 component={Link}
                                 to={`/productos/${item.id_producto}`}
-                                aria-label={`Ver detalle de ${item.nombre}`}
+                                aria-label={t('products.actions.viewDetailNamed', { name: item.nombre })}
                                 sx={{ ml: 'auto' }}
                             >
                                 <Info />

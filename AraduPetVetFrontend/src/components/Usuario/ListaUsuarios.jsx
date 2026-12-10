@@ -1,3 +1,5 @@
+import { traducirMensajeBackend } from '../../i18n/traducirMensajeBackend';
+import { useTranslation } from 'react-i18next';
 import { useState, useEffect } from "react";
 import {
     Box,
@@ -24,6 +26,8 @@ import {
 } from "../../services/UsuarioService";
 
 export default function ListaUsuarios() {
+  const { t, i18n } = useTranslation('management');
+
 
     const { token } = useAuth();
 
@@ -55,7 +59,7 @@ export default function ListaUsuarios() {
             } catch (error) {
                 setError(
                     error.response?.data?.result ||
-                    "No se pudieron cargar los usuarios"
+                    t('listaUsuarios.noSePudieronCargarLosUsuarios')
                 );
             } finally {
                 setCargando(false);
@@ -108,7 +112,7 @@ export default function ListaUsuarios() {
         } catch (error) {
             setError(
                 error.response?.data?.result ||
-                "No se pudo actualizar el rol"
+                t('listaUsuarios.noSePudoActualizarElRol')
             );
         } finally {
             setGuardando(null);
@@ -131,22 +135,22 @@ export default function ListaUsuarios() {
         <Box sx={{ p: 3 }}>
 
             <Typography variant="h4" gutterBottom>
-                Mantenimiento de usuarios
+                {t('listaUsuarios.mantenimientoDeUsuarios')}
             </Typography>
 
             <Typography color="text.secondary" sx={{ mb: 3 }}>
-                Administración de usuarios y asignación de roles.
+                {t('listaUsuarios.administracionDeUsuariosYAsignacionDeRoles')}
             </Typography>
 
             {error && (
                 <Alert severity="error" sx={{ mb: 2 }}>
-                    {error}
+                    {traducirMensajeBackend(error, i18n.resolvedLanguage)}
                 </Alert>
             )}
 
             {exito && (
                 <Alert severity="success" sx={{ mb: 2 }}>
-                    {exito}
+                    {traducirMensajeBackend(exito, i18n.resolvedLanguage)}
                 </Alert>
             )}
 
@@ -156,14 +160,14 @@ export default function ListaUsuarios() {
                     <TableHead>
                         <TableRow sx={{ backgroundColor: "#149c4f" }}>
                             {[
-                                "ID",
-                                "Nombre",
-                                "Identificación",
-                                "Correo",
-                                "Teléfono",
-                                "Estado",
+                                t('listaUsuarios.id'),
+                                t('listaUsuarios.nombre'),
+                                t('listaUsuarios.identificacion'),
+                                t('listaUsuarios.correo'),
+                                t('listaUsuarios.telefono'),
+                                t('listaUsuarios.estado'),
                                 "Rol",
-                                "Acciones"
+                                t('listaUsuarios.acciones')
                             ].map((titulo) => (
                                 <TableCell
                                     key={titulo}
@@ -203,13 +207,13 @@ export default function ListaUsuarios() {
                                 </TableCell>
 
                                 <TableCell>
-                                    {usuario.estado}
+                                    {t('common:states.' + usuario.estado, { defaultValue: usuario.estado })}
                                 </TableCell>
 
                                 <TableCell>
                                     {Number(usuario.id_rol) === 1 ? (
                                         <Typography fontWeight="bold">
-                                            Administrador
+                                            {t('listaUsuarios.administrador')}
                                         </Typography>
                                     ) : (
                                         <Select
@@ -225,11 +229,11 @@ export default function ListaUsuarios() {
                                             sx={{ minWidth: 140 }}
                                         >
                                             <MenuItem value={2}>
-                                                Encargado
+                                                {t('listaUsuarios.encargado')}
                                             </MenuItem>
 
                                             <MenuItem value={3}>
-                                                Cliente
+                                                {t('listaUsuarios.cliente')}
                                             </MenuItem>
                                         </Select>
                                     )}
@@ -253,8 +257,8 @@ export default function ListaUsuarios() {
                                             }
                                         >
                                             {guardando === usuario.id_usuario
-                                                ? "Guardando..."
-                                                : "Guardar"}
+                                                ? t('listaUsuarios.guardando')
+                                                : t('listaUsuarios.guardar')}
                                         </Button>
                                     )}
                                 </TableCell>

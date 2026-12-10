@@ -1,3 +1,6 @@
+import i18nConfig from '../../i18n/i18n';
+import { useTranslation } from 'react-i18next';
+import { traducirMensajeBackend } from '../../i18n/traducirMensajeBackend';
 import { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import {
@@ -62,7 +65,7 @@ const ICONOS_PAGO = {
 const formatoFechaCita = (valor) => {
     if (!valor) return '';
     const [anio, mes, dia] = String(valor).substring(0, 10).split('-');
-    return `${dia}/${mes}/${anio}`;
+    return i18nConfig.resolvedLanguage === 'en' ? `${mes}/${dia}/${anio}` : `${dia}/${mes}/${anio}`;
 };
 
 const formatoHora = (valor) => {
@@ -74,6 +77,7 @@ const formatoHora = (valor) => {
 };
 
 export function RegistrarFactura() {
+    const { t, i18n } = useTranslation('billing');
 
     const navigate = useNavigate();
     const { id } = useParams();
@@ -101,7 +105,7 @@ export function RegistrarFactura() {
         reset,
         formState: { errors }
     } = useForm({
-        resolver: yupResolver(facturaSchema),
+        resolver: yupResolver(facturaSchema(t)),
         mode: 'onChange',
         reValidateMode: 'onChange',
         defaultValues: {
@@ -261,7 +265,7 @@ export function RegistrarFactura() {
 
                         if (doctores.length === 0) {
                             throw new Error(
-                                'No tiene un veterinario asociado'
+                                t('integracion.invoiceForm.sin_veterinario')
                             );
                         }
 
@@ -289,9 +293,8 @@ export function RegistrarFactura() {
                 if (!activo) return;
 
                 setError(
-                    error.response?.data?.result ||
-                    error.message ||
-                    'No se pudieron cargar los datos'
+                    traducirMensajeBackend(error.response?.data?.result || error.message, i18n.language) ||
+                    t('registrarFactura.noSePudieronCargarLosDatos')
                 );
 
                 setErrorCarga(true);
@@ -337,7 +340,7 @@ export function RegistrarFactura() {
             Number(datos.monto_recibido) < totales.total
         ) {
             setError(
-                `El monto recibido no cubre el total. Faltan ${formatoColones(pagoEfectivo.faltante)}`
+                t('dinamico.elMontoNoCubre', { amount: formatoColones(pagoEfectivo.faltante) })
             );
             return;
         }
@@ -375,13 +378,13 @@ export function RegistrarFactura() {
 
             const resultado = respuesta.data.result;
 
-            setExito('Factura registrada correctamente');
+            setExito(t('integracion.invoiceForm.factura_registrada_correctamente'));
 
             navigate(
                 `/facturas/${resultado.id_factura}`,
                 {
                     state: {
-                        mensaje: 'Factura registrada correctamente'
+                        mensaje: t('integracion.invoiceForm.factura_registrada_correctamente')
                     }
                 }
             );
@@ -389,8 +392,8 @@ export function RegistrarFactura() {
         } catch (error) {
 
             setError(
-                error.response?.data?.result ||
-                'No se pudo registrar la factura'
+                traducirMensajeBackend(error.response?.data?.result, i18n.language) ||
+                t('registrarFactura.noSePudoRegistrarLaFactura')
             );
 
         } finally {
@@ -419,7 +422,7 @@ export function RegistrarFactura() {
                     sx={{ mt: 3 }}
                     onClick={() => navigate('/facturas')}
                 >
-                    Regresar
+                    {t('integracion.invoiceForm.regresar')}
                 </Button>
             </Container>
         );
@@ -443,7 +446,7 @@ export function RegistrarFactura() {
                 >
                     {esProforma
                         ? `Facturar proforma N.º ${id}`
-                        : 'Registrar factura'}
+                        : t('integracion.invoiceForm.registrar_factura')}
                 </Typography>
 
                 {error && (
@@ -477,19 +480,19 @@ export function RegistrarFactura() {
                             }}
                         >
                             <EventNoteIcon sx={{ mr: 1 }} />
-                            Reservación N.º {reservacion.id_cita}
+                            {t('integracion.invoiceForm.reservacion_n_o')} {reservacion.id_cita}
                         </Typography>
 
                         <Grid container spacing={1}>
                             <Grid size={{ xs: 12, md: 4 }}>
                                 <Typography>
-                                    <strong>Fecha de atención:</strong>{' '}
+                                    <strong>{t('integracion.invoiceForm.fecha_de_atencion')}</strong>{' '}
                                     {formatoFechaCita(reservacion.fecha_cita)}
                                 </Typography>
                             </Grid>
                             <Grid size={{ xs: 12, md: 4 }}>
                                 <Typography>
-                                    <strong>Horario:</strong>{' '}
+                                    <strong>{t('integracion.invoiceForm.horario')}</strong>{' '}
                                     {formatoHora(reservacion.hora_inicio)}
                                     {' – '}
                                     {formatoHora(reservacion.hora_fin)}
@@ -497,25 +500,25 @@ export function RegistrarFactura() {
                             </Grid>
                             <Grid size={{ xs: 12, md: 4 }}>
                                 <Typography>
-                                    <strong>Estado:</strong>{' '}
-                                    {reservacion.estado_cita}
+                                    <strong>{t('integracion.invoiceForm.estado')}</strong>{' '}
+                                    {t(`estados.${reservacion.estado_cita}`, { defaultValue: reservacion.estado_cita })}
                                 </Typography>
                             </Grid>
                             <Grid size={{ xs: 12, md: 4 }}>
                                 <Typography>
-                                    <strong>Mascota:</strong>{' '}
+                                    <strong>{t('integracion.invoiceForm.mascota')}</strong>{' '}
                                     {reservacion.mascota}
                                 </Typography>
                             </Grid>
                             <Grid size={{ xs: 12, md: 4 }}>
                                 <Typography>
-                                    <strong>Servicio:</strong>{' '}
+                                    <strong>{t('integracion.invoiceForm.servicioConDosPuntos')}</strong>{' '}
                                     {reservacion.servicio}
                                 </Typography>
                             </Grid>
                             <Grid size={{ xs: 12, md: 4 }}>
                                 <Typography>
-                                    <strong>Veterinario:</strong>{' '}
+                                    <strong>{t('integracion.invoiceForm.veterinarioConDosPuntos')}</strong>{' '}
                                     {reservacion.veterinario}
                                 </Typography>
                             </Grid>
@@ -525,9 +528,7 @@ export function RegistrarFactura() {
 
                 {reservacionNoFacturable && (
                     <Alert severity="warning" sx={{ mb: 3 }}>
-                        La reservación está en estado «{reservacion.estado_cita}».
-                        Solo se puede facturar cuando está{' '}
-                        {ESTADOS_CITA_FACTURABLES.join(' o ')}.
+                        {t('dinamico.reservacionNoFacturable', { state: t(`estados.${reservacion.estado_cita}`, { defaultValue: reservacion.estado_cita }) })}
                     </Alert>
                 )}
 
@@ -542,9 +543,9 @@ export function RegistrarFactura() {
                         <Grid size={{ xs: 12, md: 6 }}>
                             <TextField
                                 fullWidth
-                                label="Fecha de facturación"
+                                label={t('integracion.invoiceForm.fecha_de_facturacion')}
                                 value={new Date().toLocaleDateString(
-                                    'es-CR'
+                                    i18n.language?.startsWith('en') ? 'en-CR' : 'es-CR'
                                 )}
                                 disabled
                             />
@@ -553,7 +554,7 @@ export function RegistrarFactura() {
                         <Grid size={{ xs: 12, md: 6 }}>
                             <TextField
                                 fullWidth
-                                label="Encargado"
+                                label={t('integracion.invoiceForm.encargado')}
                                 value={usuario?.nombre || ''}
                                 disabled
                             />
@@ -569,7 +570,7 @@ export function RegistrarFactura() {
                                         {...field}
                                         select
                                         fullWidth
-                                        label="Veterinario"
+                                        label={t('integracion.invoiceForm.veterinario')}
                                         disabled={
                                             esEncargado ||
                                             esProforma ||
@@ -612,7 +613,7 @@ export function RegistrarFactura() {
                                         {...field}
                                         select
                                         fullWidth
-                                        label="Cliente"
+                                        label={t('integracion.invoiceForm.cliente')}
                                         disabled={
                                             esProforma || guardando
                                         }
@@ -651,15 +652,15 @@ export function RegistrarFactura() {
                                     }}
                                 >
                                     <Typography sx={{ fontWeight: 'bold' }}>
-                                        Información del cliente
+                                        {t('integracion.invoiceForm.informacion_del_cliente')}
                                     </Typography>
 
                                     <Typography>
-                                        Nombre: {clienteSeleccionado.nombre}
+                                        {t('integracion.invoiceForm.nombre')} {clienteSeleccionado.nombre}
                                     </Typography>
 
                                     <Typography>
-                                        Correo: {clienteSeleccionado.correo}
+                                        {t('integracion.invoiceForm.correo')} {clienteSeleccionado.correo}
                                     </Typography>
                                 </Paper>
                             </Grid>
@@ -677,7 +678,7 @@ export function RegistrarFactura() {
                             mb: 2
                         }}
                     >
-                        Productos y servicios
+                        {t('integracion.invoiceForm.productos_y_servicios')}
                     </Typography>
 
                     <TableContainer>
@@ -693,14 +694,14 @@ export function RegistrarFactura() {
                                 sx={{ backgroundColor: '#81D4FA' }}
                             >
                                 <TableRow>
-                                    <TableCell>Tipo</TableCell>
-                                    <TableCell>Descripción</TableCell>
-                                    <TableCell>Cantidad</TableCell>
-                                    <TableCell>Precio unitario</TableCell>
-                                    <TableCell>Subtotal</TableCell>
-                                    <TableCell>IVA</TableCell>
-                                    <TableCell>Total</TableCell>
-                                    <TableCell align="center">Eliminar</TableCell>
+                                    <TableCell>{t('integracion.invoiceForm.tipo')}</TableCell>
+                                    <TableCell>{t('integracion.invoiceForm.descripcion')}</TableCell>
+                                    <TableCell>{t('integracion.invoiceForm.cantidad')}</TableCell>
+                                    <TableCell>{t('integracion.invoiceForm.precio_unitario')}</TableCell>
+                                    <TableCell>{t('integracion.invoiceForm.subtotal')}</TableCell>
+                                    <TableCell>{t('integracion.invoiceForm.iva')}</TableCell>
+                                    <TableCell>{t('integracion.invoiceForm.total')}</TableCell>
+                                    <TableCell align="center">{t('integracion.invoiceForm.eliminar')}</TableCell>
                                 </TableRow>
                             </TableHead>
 
@@ -752,11 +753,11 @@ export function RegistrarFactura() {
                                                             }}
                                                         >
                                                             <MenuItem value="Producto">
-                                                                Producto
+                                                                {t('integracion.invoiceForm.producto')}
                                                             </MenuItem>
 
                                                             <MenuItem value="Servicio">
-                                                                Servicio
+                                                                {t('integracion.invoiceForm.servicio')}
                                                             </MenuItem>
                                                         </TextField>
                                                     )}
@@ -832,7 +833,7 @@ export function RegistrarFactura() {
                                                             {...field}
                                                             value={field.value ?? ''}
                                                             size="small"
-                                                            placeholder="Observaciones (opcional)"
+                                                            placeholder={t('integracion.invoiceForm.observaciones_opcional')}
                                                             disabled={guardando}
                                                             sx={{ mt: 1, width: 215 }}
                                                             slotProps={{
@@ -921,7 +922,7 @@ export function RegistrarFactura() {
                                                     color="error"
                                                     disabled={guardando}
                                                     onClick={() => remove(index)}
-                                                    aria-label="Eliminar línea"
+                                                    aria-label={t('integracion.invoiceForm.eliminar_linea')}
                                                 >
                                                     <DeleteIcon />
                                                 </IconButton>
@@ -937,7 +938,7 @@ export function RegistrarFactura() {
 
                     {fields.length === 0 && (
                         <Alert severity="info" sx={{ mt: 2 }}>
-                            Agregue productos o servicios a la factura.
+                            {t('integracion.invoiceForm.agregue_productos_o_servicios_a_la_factura')}
                         </Alert>
                     )}
 
@@ -955,7 +956,7 @@ export function RegistrarFactura() {
                         disabled={guardando}
                         sx={{ mt: 3 }}
                     >
-                        Agregar línea
+                        {t('integracion.invoiceForm.agregar_linea')}
                     </Button>
 
                     <Divider sx={{ my: 4 }} />
@@ -972,7 +973,7 @@ export function RegistrarFactura() {
                                     mb: 2
                                 }}
                             >
-                                Pago
+                                {t('integracion.invoiceForm.pago')}
                             </Typography>
 
                             <Controller
@@ -989,7 +990,7 @@ export function RegistrarFactura() {
                                                 field.onChange(valor);
                                             }
                                         }}
-                                        aria-label="Método de pago"
+                                        aria-label={t('integracion.invoiceForm.metodo_de_pago')}
                                         sx={{ flexWrap: 'wrap' }}
                                     >
                                         {METODOS_PAGO.map(metodo => (
@@ -999,7 +1000,7 @@ export function RegistrarFactura() {
                                                 sx={{ px: 3 }}
                                             >
                                                 {ICONOS_PAGO[metodo]}
-                                                {metodo}
+                                                {t(`metodosPago.${metodo}`, { defaultValue: metodo })}
                                             </ToggleButton>
                                         ))}
                                     </ToggleButtonGroup>
@@ -1026,7 +1027,7 @@ export function RegistrarFactura() {
                                                         value={field.value ?? ''}
                                                         fullWidth
                                                         type="number"
-                                                        label="Monto recibido"
+                                                        label={t('integracion.invoiceForm.monto_recibido')}
                                                         disabled={guardando}
                                                         slotProps={{
                                                             htmlInput: {
@@ -1057,14 +1058,14 @@ export function RegistrarFactura() {
                                                 montoRecibido !== null &&
                                                 (pagoEfectivo.faltante > 0 ? (
                                                     <Alert severity="warning">
-                                                        Faltan{' '}
+                                                        {t('integracion.invoiceForm.faltan')}{' '}
                                                         <strong>
                                                             {formatoColones(pagoEfectivo.faltante)}
                                                         </strong>
                                                     </Alert>
                                                 ) : (
                                                     <Alert severity="success">
-                                                        Vuelto:{' '}
+                                                        {t('integracion.invoiceForm.vuelto')}{' '}
                                                         <strong>
                                                             {formatoColones(pagoEfectivo.vuelto)}
                                                         </strong>
@@ -1087,8 +1088,8 @@ export function RegistrarFactura() {
                                                         fullWidth
                                                         label={
                                                             metodoPago === 'Tarjeta'
-                                                                ? 'N.º de autorización (opcional)'
-                                                                : 'N.º de comprobante SINPE (opcional)'
+                                                                ? t('integracion.invoiceForm.n_o_de_autorizacion_opcional')
+                                                                : t('integracion.invoiceForm.n_o_de_comprobante_sinpe_opcional')
                                                         }
                                                         disabled={guardando}
                                                         slotProps={{
@@ -1101,7 +1102,7 @@ export function RegistrarFactura() {
                                                         )}
                                                         helperText={
                                                             errors.referencia_pago?.message ||
-                                                            `Se cobra el monto exacto: ${formatoColones(totales.total)}`
+                                                            t('dinamico.seCobraMontoExacto', { amount: formatoColones(totales.total) })
                                                         }
                                                     />
                                                 )}
@@ -1120,7 +1121,7 @@ export function RegistrarFactura() {
                                                 fullWidth
                                                 multiline
                                                 minRows={2}
-                                                label="Observaciones de la factura (opcional)"
+                                                label={t('integracion.invoiceForm.observaciones_de_la_factura_opcional')}
                                                 disabled={guardando}
                                                 slotProps={{
                                                     htmlInput: {
@@ -1152,7 +1153,7 @@ export function RegistrarFactura() {
                                         value={field.value ?? ''}
                                         fullWidth
                                         type="number"
-                                        label="Descuento"
+                                        label={t('integracion.invoiceForm.descuento')}
                                         disabled={guardando}
                                         slotProps={{
                                             htmlInput: {
@@ -1182,18 +1183,18 @@ export function RegistrarFactura() {
                             <Box sx={{ mt: 3, textAlign: 'right' }}>
 
                                 <Typography>
-                                    Subtotal: {formatoColones(totales.subtotal)}
+                                    {t('integracion.invoiceForm.subtotalConDosPuntos')} {formatoColones(totales.subtotal)}
                                 </Typography>
 
                                 {totales.descuento > 0 && (
                                     <Typography color="error.main">
-                                        Descuento ({Number(porcentajeDescuento)} %):{' '}
+                                        {t('dinamico.descuentoPorcentaje', { percent: Number(porcentajeDescuento) })}{' '}
                                         -{formatoColones(totales.descuento)}
                                     </Typography>
                                 )}
 
                                 <Typography>
-                                    IVA: {formatoColones(totales.impuesto)}
+                                    {t('integracion.invoiceForm.ivaConDosPuntos')} {formatoColones(totales.impuesto)}
                                 </Typography>
 
                                 <Divider sx={{ my: 2 }} />
@@ -1203,7 +1204,7 @@ export function RegistrarFactura() {
                                     color="success.main"
                                     sx={{ fontWeight: 'bold' }}
                                 >
-                                    Total: {formatoColones(totales.total)}
+                                    {t('integracion.invoiceForm.totalConDosPuntos')} {formatoColones(totales.total)}
                                 </Typography>
 
                             </Box>
@@ -1222,7 +1223,7 @@ export function RegistrarFactura() {
                             disabled={guardando}
                             onClick={() => navigate('/facturas')}
                         >
-                            Cancelar
+                            {t('integracion.invoiceForm.cancelar')}
                         </Button>
 
                         <Button
@@ -1236,8 +1237,8 @@ export function RegistrarFactura() {
                             }
                         >
                             {guardando
-                                ? 'Registrando...'
-                                : 'Registrar factura'}
+                                ? t('integracion.invoiceForm.registrando')
+                                : t('integracion.invoiceForm.registrar_factura')}
                         </Button>
 
                     </Box>

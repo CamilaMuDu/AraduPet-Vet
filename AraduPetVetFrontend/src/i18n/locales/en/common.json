@@ -1,0 +1,86 @@
+{
+  "navigation": {
+    "home": "Home",
+    "products": "Products",
+    "services": "Services",
+    "appointments": "Appointments",
+    "billing": "Billing",
+    "maintenance": "Management",
+    "veterinarians": "Veterinarians",
+    "schedules": "Schedules",
+    "users": "Users",
+    "dashboard": "Dashboard"
+  },
+  "account": {
+    "connectedUser": "Signed-in user",
+    "role": "Role",
+    "logOut": "Log out"
+  },
+  "roles": {
+    "Administrador": "Administrator",
+    "Encargado": "Staff",
+    "Cliente": "Customer"
+  },
+  "header": {
+    "cart": "Cart",
+    "goToCart": "Go to cart",
+    "notifications": "Notifications",
+    "showMore": "Show more options"
+  },
+  "language": {
+    "select": "Select language",
+    "es": "Español",
+    "en": "English"
+  },
+  "footer": {
+    "designedBy": "Designed by:",
+    "vetManagement": "Veterinary Management",
+    "copyright": "© {{year}} AraduPetVet. All rights reserved."
+  },
+  "home": {
+    "welcome": "Welcome to AraduPetVet",
+    "description": "Appointment and veterinary services management system."
+  },
+  "general": {
+    "save": "Save",
+    "cancel": "Cancel",
+    "back": "Back",
+    "create": "Create",
+    "edit": "Edit",
+    "delete": "Delete",
+    "details": "Details",
+    "loading": "Loading...",
+    "search": "Search",
+    "close": "Close",
+    "yes": "Yes",
+    "no": "No"
+  },
+  "notFound": {
+    "title": "Page not found",
+    "description": "The page you are looking for does not exist or has been moved.",
+    "goHome": "Back to home"
+  },
+  "states": {
+    "Pendiente": "Pending",
+    "Confirmada": "Confirmed",
+    "Completada": "Completed",
+    "Cancelada": "Canceled",
+    "Proforma": "Proforma",
+    "Facturado": "Invoiced",
+    "Pagada": "Paid",
+    "Activo": "Active",
+    "Inactivo": "Inactive",
+    "Bloqueado": "Blocked",
+    "No aplica": "Not applicable",
+    "Sin estado": "No status"
+  },
+  "weekDays": {
+    "Lunes": "Monday",
+    "Martes": "Tuesday",
+    "Miércoles": "Wednesday",
+    "Jueves": "Thursday",
+    "Viernes": "Friday",
+    "Sábado": "Saturday",
+    "Domingo": "Sunday"
+  }
+}

@@ -1,3 +1,7 @@
+import 'dayjs/locale/es';
+import { traducirMensajeBackend } from '../../i18n/traducirMensajeBackend';
+import { useTranslation } from 'react-i18next';
+import 'dayjs/locale/en';
 import React, { useEffect, useState } from 'react';
 import {
     Box, Typography, Button, Alert, CircularProgress,
@@ -47,40 +51,40 @@ const extraerLista = (data, propiedad) => {
     return [];
 };
 
-const formatearFecha = (fecha) => {
+const formatearFecha = (fecha, idioma = 'es') => {
     if (!fecha) return '-';
 
     const partes = fecha.substring(0, 10).split('-');
 
     return partes.length === 3
-        ? `${partes[2]}/${partes[1]}/${partes[0]}`
+        ? (idioma === 'en' ? `${partes[1]}/${partes[2]}/${partes[0]}` : `${partes[2]}/${partes[1]}/${partes[0]}`)
         : fecha;
 };
 
-const obtenerMensajeError = (error) => {
+const obtenerMensajeError = (error, t) => {
     const respuesta = error.response?.data;
 
     return respuesta?.mensaje ||
         respuesta?.message ||
         (typeof respuesta === 'string' ? respuesta : null) ||
-        'Ocurrió un error al procesar la solicitud.';
+        t('listaMantenimientoHorarios.ocurrioUnErrorAlProcesarLaSolicitud');
 };
 
-const esquemaHorario = yup.object({
+const esquemaHorario = (t) => yup.object({
     dia_semana: yup.number()
         .integer()
         .min(1)
         .max(7)
-        .required('Debe seleccionar un día.'),
+        .required(t('listaMantenimientoHorarios.debeSeleccionarUnDia')),
 
     hora_apertura: yup.string()
-        .required('Debe indicar la hora de inicio.'),
+        .required(t('listaMantenimientoHorarios.debeIndicarLaHoraDeInicio')),
 
     hora_cierre: yup.string()
-        .required('Debe indicar la hora de cierre.')
+        .required(t('listaMantenimientoHorarios.debeIndicarLaHoraDeCierre'))
         .test(
             'hora-mayor',
-            'La hora de cierre debe ser posterior al inicio.',
+            t('listaMantenimientoHorarios.laHoraDeCierreDebeSerPosteriorAlInicio'),
             function (valor) {
                 if (!valor || !this.parent.hora_apertura) {
                     return true;
@@ -91,17 +95,17 @@ const esquemaHorario = yup.object({
         )
 });
 
-const esquemaBloqueo = yup.object({
+const esquemaBloqueo = (t) => yup.object({
     id_doctor: yup.number()
         .integer()
         .positive()
-        .required('Debe seleccionar un veterinario.'),
+        .required(t('listaMantenimientoHorarios.debeSeleccionarUnVeterinario')),
 
     fecha: yup.string()
-        .required('Debe seleccionar una fecha.')
+        .required(t('listaMantenimientoHorarios.debeSeleccionarUnaFecha'))
         .test(
             'fecha-valida',
-            'La fecha no es válida.',
+            t('listaMantenimientoHorarios.laFechaNoEsValida'),
             (valor) => {
                 return Boolean(
                     valor &&
@@ -111,7 +115,7 @@ const esquemaBloqueo = yup.object({
         )
         .test(
             'fecha-vigente',
-            'No se permiten fechas anteriores a hoy.',
+            t('listaMantenimientoHorarios.noSePermitenFechasAnterioresAHoy'),
             (valor) => {
                 if (
                     !valor ||
@@ -125,21 +129,21 @@ const esquemaBloqueo = yup.object({
         ),
 
     hora_apertura: yup.string()
-        .required('Debe indicar la hora de inicio.')
+        .required(t('listaMantenimientoHorarios.debeIndicarLaHoraDeInicio'))
         .matches(
             /^([01]\d|2[0-3]):[0-5]\d$/,
-            'La hora debe tener el formato HH:MM.'
+            t('listaMantenimientoHorarios.laHoraDebeTenerElFormatoHhMm')
         ),
 
     hora_cierre: yup.string()
-        .required('Debe indicar la hora de finalización.')
+        .required(t('listaMantenimientoHorarios.debeIndicarLaHoraDeFinalizacion'))
         .matches(
             /^([01]\d|2[0-3]):[0-5]\d$/,
-            'La hora debe tener el formato HH:MM.'
+            t('listaMantenimientoHorarios.laHoraDebeTenerElFormatoHhMm')
         )
         .test(
             'hora-mayor',
-            'La hora final debe ser posterior a la inicial.',
+            t('listaMantenimientoHorarios.laHoraFinalDebeSerPosteriorALaInicial'),
             function (valor) {
                 if (!valor || !this.parent.hora_apertura) {
                     return true;
@@ -150,7 +154,7 @@ const esquemaBloqueo = yup.object({
         ),
 
     motivo: yup.string()
-        .max(150, 'Máximo 150 caracteres.')
+        .max(150, t('listaMantenimientoHorarios.maximo150Caracteres'))
         .nullable()
 });
 
@@ -167,6 +171,8 @@ const obtenerErroresYup = (error) => {
 };
 
 export function ListaMantenimientoHorarios() {
+  const { t, i18n } = useTranslation('management');
+
     const navigate = useNavigate();
     const location = useLocation();
 
@@ -249,7 +255,7 @@ export function ListaMantenimientoHorarios() {
 
         } catch (err) {
             console.error('Error al cargar horarios:', err);
-            setError(obtenerMensajeError(err));
+            setError(obtenerMensajeError(err, t));
         } finally {
             setLoading(false);
         }
@@ -357,7 +363,7 @@ export function ListaMantenimientoHorarios() {
         setErrores({});
 
         try {
-            await esquemaHorario.validate(formData, {
+            await esquemaHorario(t).validate(formData, {
                 abortEarly: false
             });
 
@@ -378,13 +384,13 @@ export function ListaMantenimientoHorarios() {
             await cargarDatos();
 
             setShowForm(null);
-            setMensaje('Horario guardado correctamente.');
+            setMensaje(t('listaMantenimientoHorarios.horarioGuardadoCorrectamente'));
 
         } catch (err) {
             if (err instanceof yup.ValidationError) {
                 setErrores(obtenerErroresYup(err));
             } else {
-                setError(obtenerMensajeError(err));
+                setError(obtenerMensajeError(err, t));
             }
         } finally {
             setGuardando(false);
@@ -400,7 +406,7 @@ export function ListaMantenimientoHorarios() {
         setErrores({});
 
         try {
-            await esquemaBloqueo.validate(formBloqueo, {
+            await esquemaBloqueo(t).validate(formBloqueo, {
                 abortEarly: false
             });
 
@@ -415,13 +421,13 @@ export function ListaMantenimientoHorarios() {
 
             setShowForm(null);
             setVista(1);
-            setMensaje('Bloqueo registrado correctamente.');
+            setMensaje(t('listaMantenimientoHorarios.bloqueoRegistradoCorrectamente'));
 
         } catch (err) {
             if (err instanceof yup.ValidationError) {
                 setErrores(obtenerErroresYup(err));
             } else {
-                setError(obtenerMensajeError(err));
+                setError(obtenerMensajeError(err, t));
             }
         } finally {
             setGuardando(false);
@@ -429,7 +435,7 @@ export function ListaMantenimientoHorarios() {
     };
 
     const eliminarHorario = async (id) => {
-        if (!window.confirm('¿Desea eliminar este horario?')) {
+        if (!window.confirm(t('listaMantenimientoHorarios.deseaEliminarEsteHorario'))) {
             return;
         }
 
@@ -439,16 +445,16 @@ export function ListaMantenimientoHorarios() {
             await HorarioService.deleteHorario(id);
             await cargarDatos();
 
-            setMensaje('Horario eliminado correctamente.');
+            setMensaje(t('listaMantenimientoHorarios.horarioEliminadoCorrectamente'));
 
         } catch (err) {
-            setError(obtenerMensajeError(err));
+            setError(obtenerMensajeError(err, t));
         }
     };
 
     const eliminarBloqueo = async (id) => {
         if (!window.confirm(
-            '¿Desea eliminar este bloqueo de horario?'
+            t('listaMantenimientoHorarios.deseaEliminarEsteBloqueoDeHorario')
         )) {
             return;
         }
@@ -459,10 +465,10 @@ export function ListaMantenimientoHorarios() {
             await ExcepcionesHorarioService.deleteBloqueo(id);
             await cargarDatos();
 
-            setMensaje('Bloqueo eliminado correctamente.');
+            setMensaje(t('listaMantenimientoHorarios.bloqueoEliminadoCorrectamente'));
 
         } catch (err) {
-            setError(obtenerMensajeError(err));
+            setError(obtenerMensajeError(err, t));
         }
     };
 
@@ -496,12 +502,12 @@ export function ListaMantenimientoHorarios() {
                     textAlign: 'left'
                 }}
             >
-                Mantenimiento de Horarios por Veterinario
+                {t('listaMantenimientoHorarios.mantenimientoDeHorariosPorVeterinario')}
             </Typography>
 
             {error && (
                 <Alert severity="error" sx={{ mb: 2 }}>
-                    {error}
+                    {traducirMensajeBackend(error, i18n.resolvedLanguage)}
                 </Alert>
             )}
 
@@ -521,12 +527,12 @@ export function ListaMantenimientoHorarios() {
                     <Box sx={{ maxWidth: 400, mb: 4 }}>
                         <FormControl fullWidth size="small">
                             <InputLabel>
-                                Seleccionar Veterinario / Doctor
+                                {t('listaMantenimientoHorarios.seleccionarVeterinarioDoctor')}
                             </InputLabel>
 
                             <Select
                                 value={selectedDoctor}
-                                label="Seleccionar Veterinario / Doctor"
+                                label={t('listaMantenimientoHorarios.seleccionarVeterinarioDoctor')}
                                 onChange={(e) => {
                                     setSelectedDoctor(String(e.target.value));
                                     setError('');
@@ -575,8 +581,8 @@ export function ListaMantenimientoHorarios() {
                                 }
                             }}
                         >
-                            <Tab label="Horarios de atención" />
-                            <Tab label="Bloqueos de horario" />
+                            <Tab label={t('listaMantenimientoHorarios.horariosDeAtencion')} />
+                            <Tab label={t('listaMantenimientoHorarios.bloqueosDeHorario')} />
                         </Tabs>
                     </Box>
 
@@ -600,8 +606,8 @@ export function ListaMantenimientoHorarios() {
                             }
                         >
                             {vista === 0
-                                ? 'Nuevo Horario'
-                                : 'Nuevo Bloqueo'}
+                                ? t('listaMantenimientoHorarios.nuevoHorario')
+                                : t('listaMantenimientoHorarios.nuevoBloqueo')}
                         </Button>
                     </Box>
 
@@ -615,18 +621,18 @@ export function ListaMantenimientoHorarios() {
                                 <TableHead>
                                     <TableRow sx={{ bgcolor: '#E1F5FE' }}>
                                         {[
-                                            'Veterinario',
-                                            'Especialidad',
-                                            'Día de Atención',
-                                            'Hora Inicio',
-                                            'Hora Cierre',
-                                            'Acciones'
+                                            t('listaMantenimientoHorarios.veterinario'),
+                                            t('listaMantenimientoHorarios.especialidad'),
+                                            t('listaMantenimientoHorarios.diaDeAtencion'),
+                                            t('listaMantenimientoHorarios.horaInicio'),
+                                            t('listaMantenimientoHorarios.horaCierre'),
+                                            t('listaMantenimientoHorarios.acciones')
                                         ].map(columna => (
                                             <TableCell
                                                 key={columna}
                                                 align={
-                                                    columna === 'Veterinario' ||
-                                                    columna === 'Especialidad'
+                                                    columna === t('listaMantenimientoHorarios.veterinario') ||
+                                                    columna === t('listaMantenimientoHorarios.especialidad')
                                                         ? 'left'
                                                         : 'center'
                                                 }
@@ -656,11 +662,7 @@ export function ListaMantenimientoHorarios() {
                                             </TableCell>
 
                                             <TableCell align="center">
-                                                {DIAS_SEMANA[
-                                                    Number(
-                                                        horario.dia_semana
-                                                    ) - 1
-                                                ] || '-'}
+                                                {t('common:weekDays.' + (DIAS_SEMANA[Number(horario.dia_semana) - 1] || ''), { defaultValue: DIAS_SEMANA[Number(horario.dia_semana) - 1] || '-' })}
                                             </TableCell>
 
                                             <TableCell align="center">
@@ -674,7 +676,7 @@ export function ListaMantenimientoHorarios() {
                                             <TableCell align="center">
                                                 <IconButton
                                                     color="info"
-                                                    title="Ver detalle"
+                                                    title={t('listaMantenimientoHorarios.verDetalle')}
                                                     onClick={() =>
                                                         navigate(
                                                             `/horarios/detalle/${horario.id_horario}`
@@ -686,7 +688,7 @@ export function ListaMantenimientoHorarios() {
 
                                                 <IconButton
                                                     color="primary"
-                                                    title="Editar horario"
+                                                    title={t('listaMantenimientoHorarios.editarHorario')}
                                                     onClick={() =>
                                                         editarHorario(horario)
                                                     }
@@ -696,7 +698,7 @@ export function ListaMantenimientoHorarios() {
 
                                                 <IconButton
                                                     color="error"
-                                                    title="Eliminar horario"
+                                                    title={t('listaMantenimientoHorarios.eliminarHorario')}
                                                     onClick={() =>
                                                         eliminarHorario(
                                                             horario.id_horario
@@ -715,8 +717,7 @@ export function ListaMantenimientoHorarios() {
                                                 colSpan={6}
                                                 align="center"
                                             >
-                                                No hay horarios registrados
-                                                para este veterinario.
+                                                {t('listaMantenimientoHorarios.noHayHorariosRegistradosParaEsteVeterinario')}
                                             </TableCell>
                                         </TableRow>
                                     )}
@@ -735,13 +736,13 @@ export function ListaMantenimientoHorarios() {
                                 <TableHead>
                                     <TableRow sx={{ bgcolor: '#E1F5FE' }}>
                                         {[
-                                            'Veterinario',
-                                            'Fecha',
-                                            'Día',
-                                            'Hora Inicio',
-                                            'Hora Fin',
-                                            'Motivo',
-                                            'Acciones'
+                                            t('listaMantenimientoHorarios.veterinario'),
+                                            t('listaMantenimientoHorarios.fecha'),
+                                            t('listaMantenimientoHorarios.dia'),
+                                            t('listaMantenimientoHorarios.horaInicio'),
+                                            t('listaMantenimientoHorarios.horaFin'),
+                                            t('listaMantenimientoHorarios.motivo'),
+                                            t('listaMantenimientoHorarios.acciones')
                                         ].map(columna => (
                                             <TableCell
                                                 key={columna}
@@ -769,16 +770,12 @@ export function ListaMantenimientoHorarios() {
 
                                             <TableCell align="center">
                                                 {formatearFecha(
-                                                    bloqueo.fecha
+                                                    bloqueo.fecha, i18n.resolvedLanguage
                                                 )}
                                             </TableCell>
 
                                             <TableCell align="center">
-                                                {DIAS_SEMANA[
-                                                    Number(
-                                                        bloqueo.dia_semana
-                                                    ) - 1
-                                                ] || '-'}
+                                                {t('common:weekDays.' + (DIAS_SEMANA[Number(bloqueo.dia_semana) - 1] || ''), { defaultValue: DIAS_SEMANA[Number(bloqueo.dia_semana) - 1] || '-' })}
                                             </TableCell>
 
                                             <TableCell align="center">
@@ -791,13 +788,13 @@ export function ListaMantenimientoHorarios() {
 
                                             <TableCell align="center">
                                                 {bloqueo.motivo ||
-                                                    'Sin motivo'}
+                                                    t('listaMantenimientoHorarios.sinMotivo')}
                                             </TableCell>
 
                                             <TableCell align="center">
                                                 <IconButton
                                                     color="info"
-                                                    title="Ver detalle"
+                                                    title={t('listaMantenimientoHorarios.verDetalle')}
                                                     onClick={() =>
                                                         verDetalleBloqueo(
                                                             bloqueo.id_excepciones_horario
@@ -809,7 +806,7 @@ export function ListaMantenimientoHorarios() {
 
                                                 <IconButton
                                                     color="error"
-                                                    title="Eliminar bloqueo"
+                                                    title={t('listaMantenimientoHorarios.eliminarBloqueo')}
                                                     onClick={() =>
                                                         eliminarBloqueo(
                                                             bloqueo.id_excepciones_horario
@@ -828,8 +825,7 @@ export function ListaMantenimientoHorarios() {
                                                 colSpan={7}
                                                 align="center"
                                             >
-                                                No hay bloqueos registrados
-                                                para este veterinario.
+                                                {t('listaMantenimientoHorarios.noHayBloqueosRegistradosParaEsteVeterinario')}
                                             </TableCell>
                                         </TableRow>
                                     )}
@@ -874,10 +870,10 @@ export function ListaMantenimientoHorarios() {
                             }}
                         >
                             {showForm === 'bloqueo'
-                                ? 'Registrar Nuevo Bloqueo'
+                                ? t('listaMantenimientoHorarios.registrarNuevoBloqueo')
                                 : editId !== null
-                                    ? `Modificar Horario para: ${doctorActual?.nombre || ''}`
-                                    : `Registrar Nuevo Horario para: ${doctorActual?.nombre || ''}`}
+                                    ? t('listaMantenimientoHorarios.modificarHorarioPara', { nombre: doctorActual?.nombre || '' })
+                                    : t('listaMantenimientoHorarios.registrarNuevoHorarioPara', { nombre: doctorActual?.nombre || '' })}
                         </Typography>
 
                         {/* El bloqueo mantiene el nombre separado */}
@@ -888,7 +884,7 @@ export function ListaMantenimientoHorarios() {
                                     textAlign: 'center'
                                 }}
                             >
-                                <strong>Veterinario:</strong>{' '}
+                                <strong>{t('listaMantenimientoHorarios.veterinario2')}</strong>{' '}
                                 {doctorActual?.nombre || '-'}
                             </Typography>
                         )}
@@ -913,11 +909,11 @@ export function ListaMantenimientoHorarios() {
                                         )}
                                     >
                                         <InputLabel>
-                                            Día de la semana
+                                            {t('listaMantenimientoHorarios.diaDeLaSemana')}
                                         </InputLabel>
 
                                         <Select
-                                            label="Día de la semana"
+                                            label={t('listaMantenimientoHorarios.diaDeLaSemana')}
                                             value={formData.dia_semana}
                                             onChange={(e) =>
                                                 actualizarHorario(
@@ -931,14 +927,14 @@ export function ListaMantenimientoHorarios() {
                                                     key={index + 1}
                                                     value={index + 1}
                                                 >
-                                                    {dia}
+                                                    {t('common:weekDays.' + dia, { defaultValue: dia })}
                                                 </MenuItem>
                                             ))}
                                         </Select>
                                     </FormControl>
 
                                     <TextField
-                                        label="Hora de Inicio"
+                                        label={t('listaMantenimientoHorarios.horaDeInicio')}
                                         type="time"
                                         sx={{ width: 115 }}
                                         slotProps={{
@@ -962,7 +958,7 @@ export function ListaMantenimientoHorarios() {
                                     />
 
                                     <TextField
-                                        label="Hora de Cierre"
+                                        label={t('listaMantenimientoHorarios.horaDeCierre')}
                                         type="time"
                                         sx={{ width: 115 }}
                                         slotProps={{
@@ -992,7 +988,7 @@ export function ListaMantenimientoHorarios() {
                                         onClick={cancelarFormulario}
                                         disabled={guardando}
                                     >
-                                        Cancelar
+                                        {t('listaMantenimientoHorarios.cancelar')}
                                     </Button>
 
                                     <Button
@@ -1001,7 +997,7 @@ export function ListaMantenimientoHorarios() {
                                         startIcon={<SaveIcon />}
                                         disabled={guardando}
                                     >
-                                        Guardar
+                                        {t('listaMantenimientoHorarios.guardar')}
                                     </Button>
                                 </Stack>
                             </Box>
@@ -1017,10 +1013,11 @@ export function ListaMantenimientoHorarios() {
 
                                     <LocalizationProvider
                                         dateAdapter={AdapterDayjs}
+                                        adapterLocale={i18n.resolvedLanguage === 'en' ? 'en' : 'es'}
                                     >
                                         <DatePicker
-                                            label="Fecha del Bloqueo"
-                                            format="DD/MM/YYYY"
+                                            label={t('listaMantenimientoHorarios.fechaDelBloqueo')}
+                                            format={i18n.resolvedLanguage === 'en' ? 'MM/DD/YYYY' : 'DD/MM/YYYY'}
                                             disablePast
                                             value={
                                                 formBloqueo.fecha
@@ -1062,7 +1059,7 @@ export function ListaMantenimientoHorarios() {
                                         <TextField
                                             fullWidth
                                             type="time"
-                                            label="Hora de Inicio"
+                                            label={t('listaMantenimientoHorarios.horaDeInicio')}
                                             slotProps={{
                                                 inputLabel: {
                                                     shrink: true
@@ -1088,7 +1085,7 @@ export function ListaMantenimientoHorarios() {
                                         <TextField
                                             fullWidth
                                             type="time"
-                                            label="Hora de Finalización"
+                                            label={t('listaMantenimientoHorarios.horaDeFinalizacion')}
                                             slotProps={{
                                                 inputLabel: {
                                                     shrink: true
@@ -1116,7 +1113,7 @@ export function ListaMantenimientoHorarios() {
                                         fullWidth
                                         multiline
                                         minRows={3}
-                                        label="Motivo (Opcional)"
+                                        label={t('listaMantenimientoHorarios.motivoOpcional')}
                                         value={formBloqueo.motivo}
                                         onChange={(e) =>
                                             actualizarBloqueo(
@@ -1129,15 +1126,12 @@ export function ListaMantenimientoHorarios() {
                                         )}
                                         helperText={
                                             errores.motivo ||
-                                            `${formBloqueo.motivo.length}/150 caracteres`
+                                            t('listaMantenimientoHorarios.contadorCaracteres', { numero: formBloqueo.motivo.length })
                                         }
                                     />
 
                                     <Alert severity="info">
-                                        El bloqueo debe estar dentro del
-                                        horario de atención del veterinario.
-                                        No se permitirá si existen citas
-                                        pendientes o confirmadas en ese rango.
+                                        {t('listaMantenimientoHorarios.avisoBloqueo')}
                                     </Alert>
 
                                     <Stack
@@ -1151,7 +1145,7 @@ export function ListaMantenimientoHorarios() {
                                             onClick={cancelarFormulario}
                                             disabled={guardando}
                                         >
-                                            Cancelar
+                                            {t('listaMantenimientoHorarios.cancelar')}
                                         </Button>
 
                                         <Button
@@ -1161,8 +1155,8 @@ export function ListaMantenimientoHorarios() {
                                             disabled={guardando}
                                         >
                                             {guardando
-                                                ? 'Guardando...'
-                                                : 'Guardar Bloqueo'}
+                                                ? t('listaMantenimientoHorarios.guardando')
+                                                : t('listaMantenimientoHorarios.guardarBloqueo')}
                                         </Button>
                                     </Stack>
                                 </Stack>

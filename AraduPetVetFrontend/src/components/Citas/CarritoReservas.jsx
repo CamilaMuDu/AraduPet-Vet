@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { useState } from 'react';
 import {
   Alert,
@@ -25,6 +26,8 @@ const crcs = (valor) =>
   }).format(Number(valor));
 
 export default function CarritoReservas() {
+  const { t, i18n } = useTranslation('reservations');
+
   const { cart, removeItem, getTotal } = useCart();
 
   const [seleccionado, setSeleccionado] = useState(null);
@@ -38,7 +41,7 @@ export default function CarritoReservas() {
         startIcon={<ArrowBackIcon />}
         sx={{ mb: 3 }}
       >
-        Volver al catálogo
+        {t('carritoReservas.volverAlCatalogo')}
       </Button>
 
       <Typography
@@ -46,7 +49,7 @@ export default function CarritoReservas() {
         color="primary"
         sx={{ mb: 3 }}
       >
-        Carrito de servicios
+        {t('carritoReservas.carritoDeServicios')}
       </Typography>
 
       {mensaje && (
@@ -66,7 +69,7 @@ export default function CarritoReservas() {
           alCrear={() => {
             removeItem(seleccionado.id_servicio);
 
-            setMensaje('Reserva registrada correctamente.');
+            setMensaje(t('carritoReservas.reservaRegistradaCorrectamente'));
 
             setSeleccionado(null);
           }}
@@ -75,7 +78,7 @@ export default function CarritoReservas() {
         <Stack spacing={2}>
           {cart.length === 0 && (
             <Alert severity="info">
-              Tu carrito está vacío. Agrega un servicio desde el catálogo.
+              {t('carritoReservas.tuCarritoEstaVacioAgregaUnServicioDesdeEl')}
             </Alert>
           )}
 
@@ -97,7 +100,7 @@ export default function CarritoReservas() {
                     </Typography>
 
                     <Typography color="text.secondary">
-                      {item.duracion_minutos} minutos
+                      {item.duracion_minutos} {t('carritoReservas.minutos')}
                       {' · '}
                       {crcs(item.precio)}
                     </Typography>
@@ -114,12 +117,12 @@ export default function CarritoReservas() {
                         setSeleccionado(item);
                       }}
                     >
-                      Agendar este servicio
+                      {t('carritoReservas.agendarEsteServicio')}
                     </Button>
 
                     <IconButton
                       color="error"
-                      aria-label="Quitar servicio"
+                      aria-label={t('carritoReservas.quitarServicio')}
                       onClick={() =>
                         removeItem(item.id_servicio)
                       }
@@ -137,7 +140,7 @@ export default function CarritoReservas() {
               variant="h6"
               textAlign="right"
             >
-              Total estimado de servicios:
+              {t('carritoReservas.totalEstimadoDeServicios')}
               {' '}
               {crcs(getTotal(cart))}
             </Typography>

@@ -1,3 +1,6 @@
+import { traducirMensajeBackend } from '../../i18n/traducirMensajeBackend';
+import { useTranslation } from 'react-i18next';
+import 'dayjs/locale/en';
 import { useEffect, useMemo, useState } from 'react';
 import {
   Alert,
@@ -37,17 +40,19 @@ const extraer = (respuesta) =>
     ? respuesta.data.result
     : [];
 
-const formato = (fecha) => {
+const formato = (fecha, idioma = 'es') => {
   if (!fecha) return '';
 
   const partes = fecha.substring(0, 10).split('-');
 
   return partes.length === 3
-    ? `${partes[2]}/${partes[1]}/${partes[0]}`
+    ? (idioma === 'en' ? `${partes[1]}/${partes[2]}/${partes[0]}` : `${partes[2]}/${partes[1]}/${partes[0]}`)
     : fecha;
 };
 
 export default function HistorialReservas() {
+  const { t, i18n } = useTranslation('reservations');
+
   const { usuario } = useAuth();
   const location = useLocation();
 
@@ -64,7 +69,7 @@ export default function HistorialReservas() {
       .catch((err) => {
         setError(
           err.response?.data?.result?.mensaje ||
-          'No se pudo cargar el historial.'
+          t('historialReservas.noSePudoCargarElHistorial')
         );
       });
   }, []);
@@ -101,7 +106,7 @@ export default function HistorialReservas() {
   return (
     <Container maxWidth="lg" sx={{ py: 4 }}>
       <Typography variant="h4" color="primary" sx={{ mb: 3 }}>
-        Historial de reservas
+        {t('historialReservas.historialDeReservas')}
       </Typography>
 
       {location.state?.mensaje && (
@@ -112,7 +117,7 @@ export default function HistorialReservas() {
 
       {error && (
         <Alert severity="error" sx={{ mb: 2 }}>
-          {error}
+          {traducirMensajeBackend(error, i18n.resolvedLanguage)}
         </Alert>
       )}
 
@@ -125,12 +130,12 @@ export default function HistorialReservas() {
         {personal && (
           <TextField
             select
-            label="Cliente"
+            label={t('historialReservas.cliente')}
             value={cliente}
             onChange={(event) => setCliente(event.target.value)}
             sx={{ minWidth: 230 }}
           >
-            <MenuItem value="">Todos</MenuItem>
+            <MenuItem value="">{t('historialReservas.todos')}</MenuItem>
 
             {clientes.map((c) => (
               <MenuItem key={c.id} value={c.id}>
@@ -142,11 +147,11 @@ export default function HistorialReservas() {
 
         <LocalizationProvider
           dateAdapter={AdapterDayjs}
-          adapterLocale="es"
+          adapterLocale={i18n.resolvedLanguage === 'en' ? 'en' : 'es'}
         >
           <DatePicker
-            label="Fecha"
-            format="DD/MM/YYYY"
+            label={t('historialReservas.fecha')}
+            format={i18n.resolvedLanguage === 'en' ? 'MM/DD/YYYY' : 'DD/MM/YYYY'}
             value={fecha ? dayjs(fecha) : null}
             onChange={(nuevaFecha) => {
               setFecha(
@@ -181,7 +186,7 @@ export default function HistorialReservas() {
             to="/citas/nueva"
             startIcon={<AddIcon />}
           >
-            Nueva reserva
+            {t('historialReservas.nuevaReserva')}
           </Button>
         )}
       </Stack>
@@ -191,14 +196,14 @@ export default function HistorialReservas() {
           <TableHead>
             <TableRow>
               {[
-                'Fecha',
-                'Hora',
-                'Cliente',
-                'Mascota',
-                'Servicio',
-                'Veterinario',
-                'Estado',
-                'Detalle'
+                t('historialReservas.fecha'),
+                t('historialReservas.hora'),
+                t('historialReservas.cliente'),
+                t('historialReservas.mascota'),
+                t('historialReservas.servicio'),
+                t('historialReservas.veterinario'),
+                t('historialReservas.estado'),
+                t('historialReservas.detalle')
               ].map((columna) => (
                 <TableCell key={columna}>
                   {columna}
@@ -211,7 +216,7 @@ export default function HistorialReservas() {
             {filtradas.map((cita) => (
               <TableRow key={cita.id_cita}>
                 <TableCell>
-                  {formato(cita.fecha_cita)}
+                  {formato(cita.fecha_cita, i18n.resolvedLanguage)}
                 </TableCell>
 
                 <TableCell>
@@ -228,7 +233,7 @@ export default function HistorialReservas() {
                 <TableCell>
                   <Chip
                     size="small"
-                    label={cita.estado}
+                    label={t('common:states.' + cita.estado, { defaultValue: cita.estado })}
                     sx={{
                       bgcolor: cita.color || '#9e9e9e',
                       color: '#fff'
@@ -251,7 +256,7 @@ export default function HistorialReservas() {
             {!filtradas.length && (
               <TableRow>
                 <TableCell colSpan={8} align="center">
-                  No se encontraron citas.
+                  {t('historialReservas.noSeEncontraronCitas')}
                 </TableCell>
               </TableRow>
             )}

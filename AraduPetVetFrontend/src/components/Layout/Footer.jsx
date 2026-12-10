@@ -1,6 +1,10 @@
+
 import { Box, Typography, Container } from '@mui/material';
+import { useTranslation } from 'react-i18next';
 
 function Footer() {
+  const { t } = useTranslation('common');
+
   return (
     <Box
       component="footer"
@@ -23,7 +27,7 @@ function Footer() {
           }}
         >
           <Typography variant="body2">
-            Diseñado por:
+            {t('footer.designedBy')}
           </Typography>
           <Typography variant="body2">
             Jorhan Vega Carvajal
@@ -35,11 +39,11 @@ function Footer() {
 
         {/* Textos del centro centrados perfectamente */}
         <Typography variant="body1" align="center">
-          AraduPetVet - Gestión Veterinaria
+          AraduPetVet - {t('footer.vetManagement')}
         </Typography>
 
         <Typography variant="body2" align="center" sx={{ mt: 1 }}>
-          © {new Date().getFullYear()} AraduPetVet. Todos los derechos reservados.
+          {t('footer.copyright', { year: new Date().getFullYear() })}
         </Typography>
       </Container>
     </Box>

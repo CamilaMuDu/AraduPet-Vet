@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import Container from '@mui/material/Container';
@@ -12,6 +13,7 @@ import Inventory2Icon from '@mui/icons-material/Inventory2';
 import ProductoService from '../../services/ProductoService';
 
 export function DetalleProducto() {
+    const { t } = useTranslation('catalog');
     const { id } = useParams();
     const navigate = useNavigate();
 
@@ -29,7 +31,7 @@ export function DetalleProducto() {
                 setLoaded(true);
             })
             .catch(() => {
-                setError('No se pudo cargar el producto.');
+                setError('products.errors.loadOne');
                 setLoaded(true);
             });
     }, [id]);
@@ -65,7 +67,7 @@ export function DetalleProducto() {
         return (
             <Container sx={{ mt: 8, textAlign: 'center' }}>
                 <Typography color="error">
-                    {error || 'Producto no encontrado.'}
+                    {t(error || 'products.errors.notFound', { defaultValue: error })}
                 </Typography>
 
                 <Button
@@ -73,7 +75,7 @@ export function DetalleProducto() {
                     startIcon={<ArrowBackIcon />}
                     onClick={() => navigate('/productos')}
                 >
-                    Regresar al catálogo
+                    {t('products.actions.backCatalog')}
                 </Button>
             </Container>
         );
@@ -142,22 +144,22 @@ export function DetalleProducto() {
                         </Typography>
 
                         <Typography sx={{ mt: 3 }}>
-                            <strong>Categoría:</strong> {data.categoria}
+                            <strong>{t('products.detail.category')}:</strong> {data.categoria}
                         </Typography>
 
                         <Typography sx={{ mt: 1 }}>
-                            <strong>Presentación:</strong> {data.presentacion}
+                            <strong>{t('products.detail.presentation')}:</strong> {data.presentacion}
                         </Typography>
 
                         <Typography sx={{ mt: 1 }}>
-                            <strong>Disponibilidad:</strong>{' '}
+                            <strong>{t('products.detail.availability')}:</strong>{' '}
                             {Number(data.stock) > 0
-                                ? `${data.stock} unidades disponibles`
-                                : 'Agotado'}
+                                ? t('products.detail.unitsAvailable', { count: Number(data.stock) })
+                                : t('products.detail.outOfStock')}
                         </Typography>
 
                         <Typography sx={{ mt: 3, fontWeight: 'bold' }}>
-                            Descripción
+                            {t('products.detail.description')}
                         </Typography>
 
                         <Typography sx={{ mt: 1 }}>
@@ -192,7 +194,7 @@ export function DetalleProducto() {
                     startIcon={<ArrowBackIcon />}
                     onClick={() => navigate('/productos')}
                 >
-                    Regresar al catálogo
+                    {t('products.actions.backCatalog')}
                 </Button>
             </Box>
         </Container>

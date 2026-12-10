@@ -1,4 +1,5 @@
 
+import './i18n/i18n.js';
 import { ThemeProvider, CssBaseline } from '@mui/material';
 import { Outlet } from 'react-router-dom';
 import theme from './themes/theme';

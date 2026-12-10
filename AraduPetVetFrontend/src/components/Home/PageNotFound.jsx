@@ -1,8 +1,11 @@
 import { Box, Typography, Button } from '@mui/material';
 import { Link as RouterLink } from 'react-router-dom';
 import HomeIcon from '@mui/icons-material/Home';
+import { useTranslation } from 'react-i18next';
 
 function PageNotFound() {
+  const { t } = useTranslation('common');
+
   return (
     <Box
       sx={{
@@ -19,11 +22,11 @@ function PageNotFound() {
       </Typography>
 
       <Typography variant="h4" gutterBottom>
-        Página no encontrada
+        {t('notFound.title')}
       </Typography>
 
       <Typography variant="body1" color="text.secondary" sx={{ mb: 3 }}>
-        La página que estás buscando no existe o ha sido movida.
+        {t('notFound.description')}
       </Typography>
 
       <Button
@@ -32,7 +35,7 @@ function PageNotFound() {
         to="/"
         startIcon={<HomeIcon />}
       >
-        Volver al inicio
+        {t('notFound.goHome')}
       </Button>
     </Box>
   );

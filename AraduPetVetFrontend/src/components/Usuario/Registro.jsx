@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
@@ -10,11 +9,12 @@ import {
     Alert,
     CircularProgress
 } from "@mui/material";
-
+import { useTranslation } from "react-i18next";
 import { registrarUsuario } from "../../services/UsuarioService";
+import { traducirMensajeAutenticacion } from "../../i18n/traducirMensajeAutenticacion";
 
 export default function Registro() {
-
+    const { t } = useTranslation('auth');
     const navigate = useNavigate();
 
     const [datos, setDatos] = useState({
@@ -61,11 +61,8 @@ export default function Registro() {
 
         try {
             const { confirmarContrasena, ...datosRegistro } = datos;
-
             const resultado = await registrarUsuario(datosRegistro);
-
             setExito(resultado);
-
         } catch (error) {
             setError(
                 error.response?.data?.result ||
@@ -110,25 +107,24 @@ export default function Registro() {
                     variant="h6"
                     sx={{ textAlign: "center", mb: 3 }}
                 >
-                    Crear cuenta
+                    {t('register.title')}
                 </Typography>
 
                 {error && (
                     <Alert severity="error" sx={{ mb: 2 }}>
-                        {error}
+                        {traducirMensajeAutenticacion(error, t, 'feedback.registrationError')}
                     </Alert>
                 )}
 
                 {exito && (
                     <Alert severity="success" sx={{ mb: 2 }}>
-                        {exito}
+                        {traducirMensajeAutenticacion(exito, t, 'feedback.registrationSuccess')}
                     </Alert>
                 )}
 
                 <Box component="form" onSubmit={handleSubmit}>
-
                     <TextField
-                        label="Nombre completo"
+                        label={t('fields.fullName')}
                         name="nombre"
                         value={datos.nombre}
                         onChange={handleChange}
@@ -138,7 +134,7 @@ export default function Registro() {
                     />
 
                     <TextField
-                        label="Identificación"
+                        label={t('fields.identification')}
                         name="identificacion"
                         value={datos.identificacion}
                         onChange={handleChange}
@@ -148,7 +144,7 @@ export default function Registro() {
                     />
 
                     <TextField
-                        label="Teléfono"
+                        label={t('fields.phone')}
                         name="telefono"
                         type="tel"
                         value={datos.telefono}
@@ -159,7 +155,7 @@ export default function Registro() {
                     />
 
                     <TextField
-                        label="Correo electrónico"
+                        label={t('fields.email')}
                         name="correo"
                         type="email"
                         value={datos.correo}
@@ -170,7 +166,7 @@ export default function Registro() {
                     />
 
                     <TextField
-                        label="Dirección"
+                        label={t('fields.address')}
                         name="direccion"
                         value={datos.direccion}
                         onChange={handleChange}
@@ -182,7 +178,7 @@ export default function Registro() {
                     />
 
                     <TextField
-                        label="Fecha de nacimiento"
+                        label={t('fields.birthDate')}
                         name="fecha_nacimiento"
                         type="date"
                         value={datos.fecha_nacimiento}
@@ -196,7 +192,7 @@ export default function Registro() {
                     />
 
                     <TextField
-                        label="Contraseña"
+                        label={t('fields.password')}
                         name="contrasena"
                         type="password"
                         value={datos.contrasena}
@@ -204,11 +200,11 @@ export default function Registro() {
                         fullWidth
                         required
                         margin="normal"
-                        helperText="Mínimo 8 caracteres"
+                        helperText={t('help.passwordMinimum')}
                     />
 
                     <TextField
-                        label="Confirmar contraseña"
+                        label={t('fields.confirmPassword')}
                         name="confirmarContrasena"
                         type="password"
                         value={datos.confirmarContrasena}
@@ -231,7 +227,7 @@ export default function Registro() {
                                 color="inherit"
                             />
                         ) : (
-                            "Registrarse"
+                            t('register.submit')
                         )}
                     </Button>
 
@@ -240,9 +236,8 @@ export default function Registro() {
                         sx={{ mt: 2 }}
                         onClick={() => navigate("/user/login")}
                     >
-                        ¿Ya tienes una cuenta? Iniciar sesión
+                        {t('register.loginPrompt')}
                     </Button>
-
                 </Box>
             </Paper>
         </Box>

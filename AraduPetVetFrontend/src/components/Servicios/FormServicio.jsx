@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import React, { useState, useEffect } from 'react';
 import {
     Box,
@@ -16,6 +17,7 @@ import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import ServicioService from '../../services/ServiciosService';
 
 export const FormServicio = ({ initialData, onCancel, onSuccess }) => {
+    const { t } = useTranslation('catalog');
 
     const [formData, setFormData] = useState({
         nombre: '',
@@ -104,13 +106,13 @@ export const FormServicio = ({ initialData, onCancel, onSuccess }) => {
         ];
 
         if (!tiposPermitidos.includes(archivo.type)) {
-            setError('Solo se permiten imágenes JPG, PNG o WebP.');
+            setError('services.errors.imageType');
             e.target.value = '';
             return;
         }
 
         if (archivo.size > 5 * 1024 * 1024) {
-            setError('La imagen no puede superar los 5 MB.');
+            setError('services.errors.imageSize');
             e.target.value = '';
             return;
         }
@@ -130,7 +132,7 @@ export const FormServicio = ({ initialData, onCancel, onSuccess }) => {
             !formData.duracion_minutos
         ) {
             setError(
-                'Complete los campos obligatorios: Nombre, Precio y Duración.'
+                'services.errors.requiredFields'
             );
             return;
         }
@@ -167,7 +169,7 @@ export const FormServicio = ({ initialData, onCancel, onSuccess }) => {
                 respuesta.data?.status !== 200 &&
                 respuesta.data?.status !== 201
             ) {
-                throw new Error('No se pudo guardar el servicio.');
+                throw new Error('services.errors.save');
             }
 
             if (onSuccess) onSuccess();
@@ -178,7 +180,7 @@ export const FormServicio = ({ initialData, onCancel, onSuccess }) => {
             setError(
                 err.response?.data?.results ||
                 err.message ||
-                'Ocurrió un error al guardar el servicio.'
+                'services.errors.unexpected'
             );
 
         } finally {
@@ -199,13 +201,13 @@ export const FormServicio = ({ initialData, onCancel, onSuccess }) => {
                 sx={{ mb: 3 }}
             >
                 {initialData
-                    ? 'Editar Servicio Veterinario'
-                    : 'Nuevo Servicio Veterinario'}
+                    ? t('services.form.editTitle')
+                    : t('services.form.newTitle')}
             </Typography>
 
             {error && (
                 <Alert severity="error" sx={{ mb: 3 }}>
-                    {error}
+                    {t(error, { defaultValue: error })}
                 </Alert>
             )}
 
@@ -215,7 +217,7 @@ export const FormServicio = ({ initialData, onCancel, onSuccess }) => {
                     <Grid item xs={12}>
                         <TextField
                             fullWidth
-                            label="Nombre del Servicio *"
+                            label={t('services.form.nameRequired')}
                             name="nombre"
                             value={formData.nombre}
                             onChange={handleChange}
@@ -228,7 +230,7 @@ export const FormServicio = ({ initialData, onCancel, onSuccess }) => {
                             fullWidth
                             multiline
                             rows={3}
-                            label="Descripción"
+                            label={t('services.fields.description')}
                             name="descripcion"
                             value={formData.descripcion}
                             onChange={handleChange}
@@ -240,7 +242,7 @@ export const FormServicio = ({ initialData, onCancel, onSuccess }) => {
                         <TextField
                             fullWidth
                             type="number"
-                            label="Precio (₡) *"
+                            label={t('services.form.priceRequired')}
                             name="precio"
                             value={formData.precio}
                             onChange={handleChange}
@@ -253,7 +255,7 @@ export const FormServicio = ({ initialData, onCancel, onSuccess }) => {
                         <TextField
                             fullWidth
                             type="number"
-                            label="Duración (minutos) *"
+                            label={t('services.form.durationRequired')}
                             name="duracion_minutos"
                             value={formData.duracion_minutos}
                             onChange={handleChange}
@@ -272,7 +274,7 @@ export const FormServicio = ({ initialData, onCancel, onSuccess }) => {
                                     color="warning"
                                 />
                             }
-                            label="¿Requiere Ayuno Previo?"
+                            label={t('services.form.requiresFasting')}
                         />
                     </Grid>
 
@@ -286,7 +288,7 @@ export const FormServicio = ({ initialData, onCancel, onSuccess }) => {
                                     color="info"
                                 />
                             }
-                            label="¿Requiere Cita Previa?"
+                            label={t('services.form.requiresAppointment')}
                         />
                     </Grid>
 
@@ -295,14 +297,14 @@ export const FormServicio = ({ initialData, onCancel, onSuccess }) => {
                             variant="subtitle1"
                             sx={{ mb: 1, fontWeight: 'bold' }}
                         >
-                            Imagen del servicio
+                            {t('services.form.image')}
                         </Typography>
 
                         <Button
                             variant="outlined"
                             component="label"
                         >
-                            Seleccionar imagen
+                            {t('services.form.selectImage')}
 
                             <input
                                 type="file"
@@ -325,7 +327,7 @@ export const FormServicio = ({ initialData, onCancel, onSuccess }) => {
                             <Box
                                 component="img"
                                 src={vistaPrevia}
-                                alt="Vista previa del servicio"
+                                alt={t('services.form.previewAlt')}
                                 sx={{
                                     width: '100%',
                                     maxWidth: 300,
@@ -351,7 +353,7 @@ export const FormServicio = ({ initialData, onCancel, onSuccess }) => {
                             onClick={onCancel}
                             disabled={submitting}
                         >
-                            Cancelar
+                            {t('common:general.cancel')}
                         </Button>
 
                         <Button
@@ -362,8 +364,8 @@ export const FormServicio = ({ initialData, onCancel, onSuccess }) => {
                             disabled={submitting}
                         >
                             {submitting
-                                ? 'Guardando...'
-                                : 'Guardar Servicio'}
+                                ? t('services.form.saving')
+                                : t('services.form.save')}
                         </Button>
                     </Grid>
 

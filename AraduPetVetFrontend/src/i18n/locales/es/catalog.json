@@ -1,0 +1,155 @@
+{
+  "products": {
+    "catalog": {
+      "title": "Catálogo de productos",
+      "noProducts": "No hay productos disponibles.",
+      "notSpecified": "No especificada"
+    },
+    "errors": {
+      "load": "No se pudieron cargar los productos.",
+      "loadOne": "No se pudieron cargar los datos del producto.",
+      "notFound": "Producto no encontrado.",
+      "save": "No se pudo guardar el producto.",
+      "delete": "No se pudo eliminar el producto."
+    },
+    "actions": {
+      "backCatalog": "Regresar al catálogo",
+      "viewDetailNamed": "Ver detalle de {{name}}",
+      "edit": "Editar producto",
+      "delete": "Eliminar producto",
+      "register": "Registrar producto",
+      "registerShort": "Registrar",
+      "modify": "Modificar producto",
+      "update": "Actualizar"
+    },
+    "detail": {
+      "category": "Categoría",
+      "presentation": "Presentación",
+      "availability": "Disponibilidad",
+      "unitsAvailable_one": "{{count}} unidad disponible",
+      "unitsAvailable_other": "{{count}} unidades disponibles",
+      "outOfStock": "Agotado",
+      "description": "Descripción"
+    },
+    "fields": {
+      "name": "Nombre",
+      "productName": "Nombre del producto",
+      "description": "Descripción",
+      "category": "Categoría",
+      "price": "Precio",
+      "priceColones": "Precio (₡)",
+      "brand": "Marca",
+      "presentation": "Presentación",
+      "stock": "Stock",
+      "actions": "Acciones"
+    },
+    "maintenance": {
+      "title": "Mantenimiento de productos",
+      "empty": "No hay productos registrados."
+    },
+    "confirm": {
+      "title": "Confirmar eliminación",
+      "delete": "¿Estás seguro de que deseas eliminar este producto?"
+    },
+    "messages": {
+      "deleted": "Producto eliminado correctamente.",
+      "updated": "Producto actualizado correctamente.",
+      "created": "Producto registrado correctamente."
+    },
+    "form": {
+      "selectImage": "Seleccionar imagen",
+      "selectedFile": "Archivo seleccionado: {{file}}",
+      "imagePreview": "Vista previa de la imagen",
+      "previewAlt": "Vista previa del producto",
+      "saving": "Guardando..."
+    },
+    "validation": {
+      "nameRequired": "El nombre del producto es obligatorio",
+      "max100": "Máximo 100 caracteres",
+      "descriptionRequired": "La descripción es obligatoria",
+      "categorySelect": "Seleccione una categoría",
+      "categoryRequired": "La categoría es obligatoria",
+      "priceEnter": "Ingrese un precio",
+      "priceRequired": "El precio es obligatorio",
+      "priceNonnegative": "El precio no puede ser negativo",
+      "stockEnter": "Ingrese un stock válido",
+      "stockRequired": "El stock es obligatorio",
+      "stockInteger": "El stock debe ser un número entero",
+      "brandRequired": "La marca es obligatoria",
+      "max50": "Máximo 50 caracteres",
+      "presentationRequired": "La presentación es obligatoria"
+    }
+  },
+  "services": {
+    "catalog": {
+      "title": "Catálogo de servicios",
+      "searchPlaceholder": "Buscar servicio por nombre...",
+      "noMatches": "No se encontraron servicios que coincidan con la búsqueda."
+    },
+    "errors": {
+      "loadCatalog": "No se pudieron cargar los servicios del catálogo.",
+      "loadOne": "No se pudo obtener la información del servicio.",
+      "notFound": "Servicio no encontrado.",
+      "load": "No se pudieron cargar los servicios de la veterinaria.",
+      "imageType": "Solo se permiten imágenes JPG, PNG o WebP.",
+      "imageSize": "La imagen no puede superar los 5 MB.",
+      "requiredFields": "Complete los campos obligatorios: Nombre, Precio y Duración.",
+      "save": "No se pudo guardar el servicio.",
+      "unexpected": "Ocurrió un error al guardar el servicio.",
+      "deactivate": "Ocurrió un error al intentar desactivar el servicio."
+    },
+    "actions": {
+      "backCatalog": "Volver al Catálogo",
+      "addCart": "Agregar al carrito",
+      "viewDetail": "Ver detalle del servicio",
+      "new": "Nuevo Servicio",
+      "deactivate": "Desactivar"
+    },
+    "detail": {
+      "description": "Descripción del servicio:",
+      "duration": "Duración estimada",
+      "minutes_one": "{{count}} minuto",
+      "minutes_other": "{{count}} minutos",
+      "minutesShort_one": "{{count}} min",
+      "minutesShort_other": "{{count}} min",
+      "requiresFasting": "Requiere ayuno previo",
+      "requiresAppointment": "Requiere cita previa"
+    },
+    "fields": {
+      "name": "Nombre",
+      "description": "Descripción",
+      "price": "Precio",
+      "durationMin": "Duración (min)",
+      "fasting": "Requiere Ayuno",
+      "priorAppointment": "Cita Previa",
+      "actions": "Acciones"
+    },
+    "form": {
+      "editTitle": "Editar Servicio Veterinario",
+      "newTitle": "Nuevo Servicio Veterinario",
+      "nameRequired": "Nombre del Servicio *",
+      "priceRequired": "Precio (₡) *",
+      "durationRequired": "Duración (minutos) *",
+      "requiresFasting": "¿Requiere Ayuno Previo?",
+      "requiresAppointment": "¿Requiere Cita Previa?",
+      "image": "Imagen del servicio",
+      "selectImage": "Seleccionar imagen",
+      "previewAlt": "Vista previa del servicio",
+      "saving": "Guardando...",
+      "save": "Guardar Servicio"
+    },
+    "maintenance": {
+      "title": "Mantenimiento de Servicios",
+      "tableLabel": "tabla de servicios",
+      "empty": "No hay servicios disponibles registrados."
+    },
+    "confirm": {
+      "deactivate": "¿Está seguro de que desea desactivar este servicio?"
+    },
+    "messages": {
+      "updated": "Servicio actualizado correctamente.",
+      "created": "Servicio creado correctamente.",
+      "deactivated": "Servicio desactivado correctamente."
+    }
+  }
+}

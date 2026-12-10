@@ -1,3 +1,5 @@
+import { traducirMensajeBackend } from '../../i18n/traducirMensajeBackend';
+import { useTranslation } from 'react-i18next';
 import { useEffect, useState } from 'react';
 import {
   Alert,
@@ -14,6 +16,8 @@ import { Link, useParams } from 'react-router-dom';
 import ReservaService from '../../services/ReservaService';
 
 export default function DetalleReserva() {
+  const { t, i18n } = useTranslation('reservations');
+
   const { id } = useParams();
 
   const [cita, setCita] = useState(null);
@@ -36,7 +40,7 @@ export default function DetalleReserva() {
         if (vigente) {
           setError(
             err.response?.data?.result?.mensaje ||
-            'No se pudo consultar el detalle de la reserva.'
+            t('detalleReserva.noSePudoConsultarElDetalleDeLaReserva')
           );
         }
       })
@@ -53,20 +57,20 @@ export default function DetalleReserva() {
 
   const mostrarValor = (valor) => {
     if (valor === null || valor === undefined || valor === '') {
-      return 'No registrado';
+      return t('detalleReserva.noRegistrado');
     }
 
     return valor;
   };
 
-  const formatoFecha = (fecha) => {
-    if (!fecha) return 'No registrada';
+  const formatoFecha = (fecha, idioma = 'es') => {
+    if (!fecha) return t('detalleReserva.noRegistrada');
 
     const partes = fecha.substring(0, 10).split('-');
 
     if (partes.length !== 3) return fecha;
 
-    return `${partes[2]}/${partes[1]}/${partes[0]}`;
+    return (idioma === 'en' ? `${partes[1]}/${partes[2]}/${partes[0]}` : `${partes[2]}/${partes[1]}/${partes[0]}`);
   };
 
   const formatoHora = (hora) => {
@@ -98,7 +102,7 @@ export default function DetalleReserva() {
       </Typography>
 
       <Typography color="text.secondary">
-        {valor || 'Sin respuesta'}
+        {valor || t('detalleReserva.sinRespuesta')}
       </Typography>
     </Box>
   );
@@ -111,12 +115,12 @@ export default function DetalleReserva() {
         startIcon={<ArrowBackIcon />}
         sx={{ mb: 3 }}
       >
-        Volver al historial
+        {t('detalleReserva.volverAlHistorial')}
       </Button>
 
       {error && (
         <Alert severity="error" sx={{ mb: 2 }}>
-          {error}
+          {traducirMensajeBackend(error, i18n.resolvedLanguage)}
         </Alert>
       )}
 
@@ -128,7 +132,7 @@ export default function DetalleReserva() {
 
       {!cargando && !error && !cita && (
         <Alert severity="warning">
-          No se encontró la reserva solicitada.
+          {t('detalleReserva.noSeEncontroLaReservaSolicitada')}
         </Alert>
       )}
 
@@ -146,7 +150,7 @@ export default function DetalleReserva() {
             textAlign="center"
             sx={{ mb: 3 }}
           >
-            Detalle de la Reserva N.º {cita.id_cita}
+            {t('detalleReserva.detalleDeLaReservaNO')} {cita.id_cita}
           </Typography>
 
           <Divider sx={{ mb: 3 }} />
@@ -162,28 +166,28 @@ export default function DetalleReserva() {
               rowGap: 3
             }}
           >
-            {campo('Cliente', cita.cliente)}
+            {campo(t('detalleReserva.cliente'), cita.cliente)}
 
-            {campo('Correo electrónico', cita.correo_cliente)}
+            {campo(t('detalleReserva.correoElectronico'), cita.correo_cliente)}
 
-            {campo('Veterinario', cita.doctor)}
+            {campo(t('detalleReserva.veterinario'), cita.doctor)}
 
-            {campo('Mascota', cita.mascota)}
+            {campo(t('detalleReserva.mascota'), cita.mascota)}
 
-            {campo('Servicio', cita.servicio)}
+            {campo(t('detalleReserva.servicio'), cita.servicio)}
 
-            {campo('Fecha', formatoFecha(cita.fecha_cita))}
+            {campo(t('detalleReserva.fecha'), formatoFecha(cita.fecha_cita, i18n.resolvedLanguage))}
 
             {campo(
-              'Horario',
+              t('detalleReserva.horario'),
               `${formatoHora(cita.hora_inicio)} - ${formatoHora(cita.hora_fin)}`
             )}
 
             {campo(
-              'Estado',
+              t('detalleReserva.estado'),
               null,
               <Chip
-                label={cita.estado || 'Sin estado'}
+                label={t('common:states.' + (cita.estado || t('detalleReserva.sinEstado')), { defaultValue: cita.estado || t('detalleReserva.sinEstado') })}
                 sx={{
                   bgcolor: cita.color || '#9e9e9e',
                   color: '#fff',
@@ -201,7 +205,7 @@ export default function DetalleReserva() {
             textAlign="center"
             sx={{ mb: 3 }}
           >
-            Información de la Consulta
+            {t('detalleReserva.informacionDeLaConsulta')}
           </Typography>
 
           <Box
@@ -215,7 +219,7 @@ export default function DetalleReserva() {
               rowGap: 3
             }}
           >
-            {campo('Motivo de consulta', cita.motivo_consulta)}
+            {campo(t('detalleReserva.motivoDeConsulta'), cita.motivo_consulta)}
 
             {campo('Observaciones', cita.observaciones)}
           </Box>
@@ -228,7 +232,7 @@ export default function DetalleReserva() {
             textAlign="center"
             sx={{ mb: 3 }}
           >
-            Cuestionario de la Reserva
+            {t('detalleReserva.cuestionarioDeLaReserva')}
           </Typography>
 
           <Box
@@ -239,17 +243,17 @@ export default function DetalleReserva() {
             }}
           >
             {respuesta(
-              '¿La mascota tiene las vacunas al día?',
+              t('detalleReserva.laMascotaTieneLasVacunasAlDia'),
               cita.resp_vacunas_al_dia
             )}
 
             {respuesta(
-              '¿Qué síntomas presenta la mascota?',
+              t('detalleReserva.queSintomasPresentaLaMascota'),
               cita.resp_sintomas
             )}
 
             {respuesta(
-              '¿Cuál es la dieta actual de la mascota?',
+              t('detalleReserva.cualEsLaDietaActualDeLaMascota'),
               cita.resp_dieta_actual
             )}
           </Box>
@@ -262,15 +266,15 @@ export default function DetalleReserva() {
             textAlign="center"
             sx={{ mb: 2 }}
           >
-            Información de Facturación
+            {t('detalleReserva.informacionDeFacturacion')}
           </Typography>
 
           <Box sx={{ textAlign: 'center' }}>
             {campo(
-              'Proforma / Factura',
+              t('detalleReserva.proformaFactura'),
               cita.id_factura
-                ? `N.º ${cita.id_factura} - ${cita.estado_factura}`
-                : 'Sin factura asociada'
+                ? `${t('detalleReserva.numeroAbreviado')} ${cita.id_factura} - ${t('common:states.' + cita.estado_factura, { defaultValue: cita.estado_factura })}`
+                : t('detalleReserva.sinFacturaAsociada')
             )}
           </Box>
         </Paper>
